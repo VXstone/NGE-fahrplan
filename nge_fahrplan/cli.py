@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from . import didok, download, hrdf, lines, nge, validate
+from .jahr import fahrplanjahr
 
 DATA = Path("data")
 DB = DATA / "stations.csv"
@@ -166,7 +167,7 @@ def main(argv=None):
                    help="vorbereitete Daten (stations.csv + trips_bahn.json.gz) aus dem Release 'fahrplandaten'")
     p.add_argument("--zugzahlen", action="store_true",
                    help="Zugzahlen je Streckenabschnitt (Jahr + Monat, inkl. Gueterzuege) von data.sbb.ch")
-    p.add_argument("--year", type=int, default=dt.date.today().year + (dt.date.today().month == 12))
+    p.add_argument("--year", type=int, default=fahrplanjahr())
     p.add_argument("--url", help="direkte Download-URL statt CKAN-Suche")
     p.add_argument("--data", default=str(DATA)); p.add_argument("--force", action="store_true")
 
