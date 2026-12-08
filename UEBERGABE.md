@@ -196,3 +196,7 @@ die Güterzug-Tabelle neu (Links oben).
   aufs neueste vorhandene Jahr, `meta.jahr`. PR #16 (I): Jahreswahl «Fahrplan 2026/2025», `publikation_<J>.json.gz`,
   `publikation_jahre.json`; anderes Jahr als HRDF → `build_pub --nur-ort` (Laufweg, keine Zeiten). Release
   `grafapla-2027` existiert leer (nur Dateiliste) – stört nicht. 2027 erneut prüfen, sobald oev-info.ch es führt.
+- 08.12. Fahrplanjahr nach dem Wechsel (`nge_fahrplan/jahr.py`, Sonntag nach 2. Sa im Dez.) statt «im Dezember das
+  nächste» (PR «Fahrplanjahr nach dem Fahrplanwechsel»). fahrplan-verstehen PR #17: Seite führt mehrere Fahrplanjahre
+  (`fahrplan_<J>.json.gz`, `fahrplan_jahre.json`), Datum wählt das Jahr, Vorjahr bleibt aus dem Release, Publikation per
+  UIC (`st_ref`) jedem Jahr zugeordnet. Rückblick also ab Fahrplan 2026 (2025 nicht mehr geholt).
