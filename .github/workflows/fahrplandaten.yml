@@ -15,7 +15,7 @@ on:
         description: "Referenztag JJJJ-MM-TT (leer = Dienstag Mitte Fahrplanjahr)"
         required: false
       year:
-        description: "Fahrplanjahr (leer = aktuelles, im Dezember das naechste)"
+        description: "Fahrplanjahr (leer = das heute gueltige, Wechsel am Sonntag nach dem 2. Samstag im Dezember)"
         required: false
   push:
     branches: [main]

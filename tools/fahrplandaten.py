@@ -19,7 +19,7 @@ import traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from nge_fahrplan import cli, download, hrdf  # noqa: E402
+from nge_fahrplan import cli, download, hrdf, jahr as fpjahr  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("out")
@@ -29,7 +29,7 @@ a = ap.parse_args()
 out = Path(a.out)
 data = out / "roh"
 out.mkdir(parents=True, exist_ok=True)
-year = a.year or (dt.date.today().year + (dt.date.today().month == 12))
+year = a.year or fpjahr.fahrplanjahr()   # Jahr, das heute gilt (Wechsel im Dezember)
 
 stand = {"erzeugt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
          "lauf": f"{os.environ.get('GITHUB_SERVER_URL', '')}/{os.environ.get('GITHUB_REPOSITORY', '')}"
