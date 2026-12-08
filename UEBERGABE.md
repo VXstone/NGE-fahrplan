@@ -140,8 +140,8 @@ die Güterzug-Tabelle neu (Links oben).
       reine Güterabschnitte nach REGELN 1.21) – dort Eingabe für Hinweise, kein eigener Schritt.
       Danach: offene Punkte aus Abschnitt 3 (gleiche Nummer/andere VP, Rückgriff 2025 bei Totalsperren).
 - [ ] **H** Gleiche Nummer, andere VP und Lage (Abschnitt 3, ~0,4 %): in `build_pub` getrennt halten statt vermengen.
-- [ ] **I** Rückgriff 2025 für Abschnitte, die 2026 wegen Totalsperre leer sind (Payerne–Murten 252, Iselle–Domodossola
-      222/223), wie Feld `stand` in C.
+- [x] **I** Rückgriff 2025 für Abschnitte, die 2026 wegen Totalsperre leer sind (Payerne–Murten 252, Iselle–Domodossola
+      222/223), wie Feld `stand` in C. → gelöst als Jahreswahl auf der Seite (fahrplan-verstehen PR #16).
 - [ ] **J** fahrplan-verstehen, Quelle «Publikation»: heute gilt der Wochentag des Datums (`app.js` ~Z. 140, Feiertag =
       So), VP mit «*» erscheinen an jedem passenden Tag (~½ der G-Züge). Neu: Wochentag-Wähler (Mo…So, «Werktag
       typisch») statt Datum, Schalter «zeitweise (*) ausblenden / abgesetzt zeigen». Gilt auch für Güterzug-Tabelle-Links.
@@ -191,3 +191,8 @@ die Güterzug-Tabelle neu (Links oben).
   von Hand an der Sortierstelle eingefügt (Zeilen 64–71, 151), statt neu importiert → 2188 Fahrten (Mo 1196, Di–Fr
   1463–1492, Sa 680, So 412) = Release. Muster-Liste nachgezogen (Mo–Fr 675, täglich 170, Mo–Sa 69), Legende «Nicht
   enthalten» angepasst. Achse «MGB» hat keine Zeile in der Alpenachsen-Tabelle der Übersicht.
+- 08.12. HRDF in `daten` ist seit 05.12. **Fahrplan 2027**; grafapla-2027 gibt es nicht (oev-info.ch hat 2027 noch nicht,
+  kein Jahresfilter, alle ~1700 Namen 404) → Publikation fehlte auf der Seite (404). fahrplan-verstehen PR #15: Rückfall
+  aufs neueste vorhandene Jahr, `meta.jahr`. PR #16 (I): Jahreswahl «Fahrplan 2026/2025», `publikation_<J>.json.gz`,
+  `publikation_jahre.json`; anderes Jahr als HRDF → `build_pub --nur-ort` (Laufweg, keine Zeiten). Release
+  `grafapla-2027` existiert leer (nur Dateiliste) – stört nicht. 2027 erneut prüfen, sobald oev-info.ch es führt.
