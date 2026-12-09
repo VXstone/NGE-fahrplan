@@ -262,6 +262,49 @@ def chains(segs, lab=None, folge=None, sprung=None):
     return out
 
 
+def _cdist(x, y):
+    d = abs(x - y) % 1440
+    return min(d, 1440 - d)
+
+
+def _ende_passt(g, t):
+    """Ein Ende von t liegt am selben Betriebspunkt wie ein Ende von g (±2,5′): Fortsetzung über Seiten.
+    Endpunkte als Intervall An–Ab (Seitenwechsel während eines Halts, z. B. 48017 in Zofingen über Mitternacht)."""
+    def ends(z):
+        h = z["halte"]
+        return [(h[0][0], h[0][1], max(h[0][1], h[0][2])), (h[-1][0], h[-1][1], max(h[-1][1], h[-1][2]))]
+
+    def gap(a1, b1, a2, b2):
+        k = round(((a1 + b1) - (a2 + b2)) / 2 / 1440) * 1440   # über Mitternacht angleichen
+        a2, b2 = a2 + k, b2 + k
+        return max(0.0, a1 - b2, a2 - b1)
+    return any(s1 == s2 and gap(a1, b1, a2, b2) <= 2.5 for s1, a1, b1 in ends(g) for s2, a2, b2 in ends(t))
+
+
+def _widerspruch(g, t, tol=1.0, rand=10):
+    """Zwei Linienzüge derselben Nummer sind verschiedene Züge, wenn sie im gemeinsamen Zeitfenster an einem
+    gemeinsamen Betriebspunkt mehr als tol Minuten auseinander liegen (Halt als Intervall An–Ab). Das Zeitfenster
+    reicht rand Minuten über die gemeinsame Spanne hinaus (6147 in 352: BRLO 323,6 bzw. 325,0 liegt am Rand).
+    Fortsetzungen derselben Linie über eine Seitengrenze liegen dort aufeinander (< 0,3′)."""
+    def lage(z):
+        return [(s, a, max(a, b)) for s, a, b in z["halte"]]
+    G, T = lage(g), lage(t)
+    # t so verschieben (± 1 Tag), dass die Zeitspannen möglichst übereinander liegen
+    gm = (G[0][1] + G[-1][2]) / 2
+    sh = min((-1440, 0, 1440), key=lambda k: abs((T[0][1] + T[-1][2]) / 2 + k - gm))
+    T = [(s, a + sh, b + sh) for s, a, b in T]
+    lo = max(min(a for _, a, _ in G), min(a for _, a, _ in T)) - rand
+    hi = min(max(b for _, _, b in G), max(b for _, _, b in T)) + rand
+    if hi < lo:
+        return False
+    for s in {x[0] for x in G} & {x[0] for x in T}:
+        gs = [(a, b) for s2, a, b in G if s2 == s and b >= lo and a <= hi]
+        ts = [(a, b) for s2, a, b in T if s2 == s and b >= lo and a <= hi]
+        if gs and ts and min(max(0.0, a1 - b2, a2 - b1) for a1, b1 in gs for a2, b2 in ts) > tol:
+            return True
+    return False
+
+
 def parse_pdf(fn, abbr_name):
     d = fitz.open(fn)
     titel = ""
@@ -324,23 +367,36 @@ def parse_pdf(fn, abbr_name):
     keep = []
     for z, ts in byz.items():
         ts.sort(key=lambda t: -t["votes"])
-        grp = [ts[0]]
-        def ends(t):
-            return [(t["halte"][0][0], t["halte"][0][1] % 1440), (t["halte"][-1][0], t["halte"][-1][2] % 1440)]
-        changed = True
-        while changed:
-            changed = False
-            for t in ts:
-                if any(t is g for g in grp):
-                    continue
-                if any(a == b and min(abs(ta - tb), 1440 - abs(ta - tb)) <= 2.5
-                       for g in grp for a, ta in ends(g) for b, tb in ends(t)):
-                    grp.append(t)
-                    changed = True
-        keep += grp
-        anon += [t for t in ts if not any(t is g for g in grp)]
+        # Schritt H: gleiche Nummer, andere VP und Lage (z. B. 6147 VP 669/759, 5′ versetzt, beide enden in Brig)
+        # → eigene Gruppe statt vermengt. Ein Stück kommt nur zur Gruppe, wenn ein Ende passt *und* kein gemeinsamer
+        # Betriebspunkt im gemeinsamen Zeitfenster widerspricht. Weitere Gruppen werden eigene Züge, wenn ihre VP
+        # in den bisherigen Gruppen nicht vorkommt und sie ihnen widersprechen; sonst wie bisher ohne Nummer.
+        rest, vps_bisher, nr, behalten = list(ts), set(), 0, []
+        while rest:
+            grp = [rest.pop(0)]
+            changed = True
+            while changed:
+                changed = False
+                for t in list(rest):
+                    if (any(_ende_passt(g, t) for g in grp)
+                            and not any(_widerspruch(g, t) for g in grp)):
+                        grp.append(t)
+                        rest.remove(t)
+                        changed = True
+            gv = {(t["vp"] or "").lstrip("+-") for t in grp}   # «+24*» = «24*» über Mitternacht
+            # Lesungen der VP schwanken (43042: «15*» und «159*» am selben Zug) → eigener Zug nur bei anderer
+            # VP *und* anderer Lage (Widerspruch zu einer schon behaltenen Gruppe)
+            if nr and (gv <= vps_bisher or not any(_widerspruch(g, t) for g in behalten for t in grp)):
+                anon += grp
+                continue
+            behalten += grp
+            for t in grp:
+                t["var"] = nr
+            vps_bisher |= gv
+            nr += 1
+            keep += grp
     for t in keep:
-        m = merged[t["zug"]]
+        m = merged[(t["zug"], t["var"])]
         m["vp"][t["vp"]] += 1
         m["linie"][t["linie"]] += 1
         for s, a, b in t["halte"]:
@@ -348,7 +404,7 @@ def parse_pdf(fn, abbr_name):
             if not any(s == k2[0] and abs(a % 1440 - k2[1]) < 1.5 for k2 in m["pts"]):
                 m["pts"][k] = (s, a % 1440, b % 1440)
     out = []
-    for z, m in merged.items():
+    for (z, _var), m in merged.items():
         h = sorted(m["pts"].values(), key=lambda x: x[1])
         # über Mitternacht: an der grössten zeitlichen Lücke aufschneiden
         if len(h) > 1:
