@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 24.11.2026
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 09.12.2026
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -104,8 +104,12 @@ Zugzahlen (data.sbb.ch) → Mengenabgleich (NNP-Vergleich, `abgleich_nnp_zugzahl
   übereinander); Züge sind im Strom der Reihe nach gezeichnet (Strich, Punkt, Strich), teils gegen die Zeit, und
   springen über nicht gezeichnete Stücke (Rangierbahnhof Dänken DKW→DK). Standzeit im Rangierbahnhof = senkrechter
   Strich (LTF Lausanne-Triage), Nummer oft nur am kurzen Ausfahrstummel, in dessen Verlängerung.
-- **Gleiche Nummer, andere VP und Lage** (z. B. 6147 VP 669/759, 6′ versetzt) werden beim Zusammenführen zu einem Zug
-  vermengt (~0,4 % der Züge, Halte doppelt) – offen.
+- **Gleiche Nummer, andere VP und Lage** (z. B. 6147 VP 669/759, 5′ versetzt): seit H getrennt. Leser: Linienzug kommt
+  nur zur Gruppe, wenn ein Ende passt (Halt als Intervall) *und* kein gemeinsamer Punkt > 1′ widerspricht; eigene
+  Gruppe = eigener Eintrag, wenn VP anders *und* Lage widersprüchlich (VP-Lesungen schwanken: 15*/159*). `build_pub`:
+  Varianten über Felder verbinden, gemeinsame Stücke (nur einmal gezeichnet) jeder Variante mitgeben. Rest offen:
+  Linien ohne zeitliche Überlappung bleiben vermengt (50332: zwei Lagen 60′ auseinander), VP-Beschriftung an der
+  falschen Linie (42671 in 540/541) gibt Halbläufe.
 - **Lizenz:** Quelle «Systemaufgabe Kundeninformation (SKI), oev-info.ch, erstellt von SBB Infrastruktur bzw. den Bahnen»,
   **Lizenz ungeklärt**, überall so vermerkt. Zugzahlen: «Open use. Must provide the source» (SBB).
 - Die Original-PDF-ZIPs liegen noch in den öffentlichen Releases grafapla-2026/-2025; löschen kann nur Daniel.
@@ -118,7 +122,7 @@ Begründung: B zuerst (klein, macht die Tabelle reproduzierbar, Grundlage für a
 am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F Schönheitsfehler; C grösserer Aufwand
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
-**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt H (gleiche Nummer/andere VP)»
+**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt J (Wochentag-Wähler)»
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -139,7 +143,8 @@ die Güterzug-Tabelle neu (Links oben).
       Nebenprodukt: Liste der von Güterzügen befahrenen Abschnitte als Prüfliste für topo-daten (fehlende Verbindung,
       reine Güterabschnitte nach REGELN 1.21) – dort Eingabe für Hinweise, kein eigener Schritt.
       Danach: offene Punkte aus Abschnitt 3 (gleiche Nummer/andere VP, Rückgriff 2025 bei Totalsperren).
-- [ ] **H** Gleiche Nummer, andere VP und Lage (Abschnitt 3, ~0,4 %): in `build_pub` getrennt halten statt vermengen.
+- [x] **H** Gleiche Nummer, andere VP und Lage (Abschnitt 3, ~0,4 %): in `build_pub` getrennt halten statt vermengen.
+      → Leser (dieses Repo) und `build_pub` (fahrplan-verstehen), siehe Nachtrag 09.12.
 - [x] **I** Rückgriff 2025 für Abschnitte, die 2026 wegen Totalsperre leer sind (Payerne–Murten 252, Iselle–Domodossola
       222/223), wie Feld `stand` in C. → gelöst als Jahreswahl auf der Seite (fahrplan-verstehen PR #16).
 - [ ] **J** fahrplan-verstehen, Quelle «Publikation»: heute gilt der Wochentag des Datums (`app.js` ~Z. 140, Feiertag =
@@ -200,3 +205,12 @@ die Güterzug-Tabelle neu (Links oben).
   nächste» (PR «Fahrplanjahr nach dem Fahrplanwechsel»). fahrplan-verstehen PR #17: Seite führt mehrere Fahrplanjahre
   (`fahrplan_<J>.json.gz`, `fahrplan_jahre.json`), Datum wählt das Jahr, Vorjahr bleibt aus dem Release, Publikation per
   UIC (`st_ref`) jedem Jahr zugeordnet. Rückblick also ab Fahrplan 2026 (2025 nicht mehr geholt).
+- 09.12. H: Vermengung entstand schon im **Leser** (`parse_pdf`, Zusammenführen je Nummer: 6147 endet in beiden Lagen in
+  Brig). Neu dort `_ende_passt`/`_widerspruch`, in `build_pub` Varianten-Läufe (PR «leser-varianten-h» + fahrplan-verstehen
+  PR «build-pub-varianten-h»). Lokal 2026, SBB-Layout neu gelesen: Einträge R/G/L 87 030/16 706/10 349 → 87 986/17 172/10 547,
+  ohne Nummer R/G 33 665/4 430 → 32 772/3 854, mehrere VP + doppelte Station R/G/L 464/103/94 → 189/40/47. Gegenprobe
+  98,62 → 98,73 %. Publikation (gegen HRDF 2026): Läufe R/G/L 12 869/2 493/2 387 → 12 689/2 481/2 430, Doppelpunkt
+  150/54/88 → 127/65/87 (G: vermengte Stücke jetzt in beiden Varianten), An-oder-Ab 98,69 → 98,78 %. `join_clusters`
+  wählt die kleinste Lücke statt der ersten → Bruchstücke (Basel RB Nordkopf–Hagnau) hängen am Zug. Güterzug-Liste
+  2188 → 2125 Zeilen (~100 Bruchstücke weg, ~40 echte Varianten neu, z. B. 62449 Mo 11 / Di–Fr 25).
+  Nach Merge: grafapla `year=2026`, `year=2025` → `daten.yml` → Güterzug-Tabelle neu importieren (Zeilenzahl ändert sich).
