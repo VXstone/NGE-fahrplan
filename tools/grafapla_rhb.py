@@ -213,6 +213,11 @@ def name_matcher(stations_csv):
             idx.setdefault(_norm(r["name"]), r["abbr"])
 
     def f(name):
+        # zuerst der volle Name: «Klus (B)» ist KLUB im Prättigau, ohne Zusatz fände man Klus SO (196 km daneben);
+        # ebenso «Rank (Spw)», «Büel (Spw)». Erst danach ohne Zusatz suchen.
+        k = _norm(name.strip())
+        if k in idx:
+            return idx[k]
         n = re.sub(r"\s*\((B|Abzw|Spw)\)\s*$", "", name.strip())
         k = _norm(n)
         if k in idx:
