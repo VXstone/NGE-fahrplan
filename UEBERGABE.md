@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 09.12.2026
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 10.12.2026
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -70,6 +70,8 @@ D Klasse, E Achse, F–H Von/Ab/Nach, I–O Mo–So, P–X Rest), Legende. Erzeu
 `daten.yml` legt `gueterzuege.json/.csv/.xlsx` ins Release `daten` (xlsx = Blatt «Güterzüge»).
 Neue Zeilen: `gueterzuege.xlsx` aus dem Release → als Asset hochladen → `importFile` als Blatt «neu» → `insertRows` vor der letzten Zeile
 (damit die COUNTIFS-Bereiche mitwachsen) → `copyCells` in Stücken à 200 Zeilen → «neu» löschen.
+Weniger Zeilen als vorher: überschreiben, dann überzählige Zeilen am Ende löschen (Bereiche schrumpfen mit). Muster-Liste
+A14:C38 (feste Werte) aus `gueterzuege.json` neu zählen. Spalte B: Formel in B2, dann `copyCells` verdoppelnd.
 
 ## 2. Datenkette und Prüfung
 HRDF (opentransportdata) ─┬→ fahrplan.json.gz ─────────────┐
@@ -122,7 +124,7 @@ Begründung: B zuerst (klein, macht die Tabelle reproduzierbar, Grundlage für a
 am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F Schönheitsfehler; C grösserer Aufwand
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
-**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt J (Wochentag-Wähler)»
+**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt L (Ansicht Güterverkehr)»
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -147,9 +149,10 @@ die Güterzug-Tabelle neu (Links oben).
       → Leser (dieses Repo) und `build_pub` (fahrplan-verstehen), siehe Nachtrag 09.12.
 - [x] **I** Rückgriff 2025 für Abschnitte, die 2026 wegen Totalsperre leer sind (Payerne–Murten 252, Iselle–Domodossola
       222/223), wie Feld `stand` in C. → gelöst als Jahreswahl auf der Seite (fahrplan-verstehen PR #16).
-- [ ] **J** fahrplan-verstehen, Quelle «Publikation»: heute gilt der Wochentag des Datums (`app.js` ~Z. 140, Feiertag =
+- [x] **J** fahrplan-verstehen, Quelle «Publikation»: heute gilt der Wochentag des Datums (`app.js` ~Z. 140, Feiertag =
       So), VP mit «*» erscheinen an jedem passenden Tag (~½ der G-Züge). Neu: Wochentag-Wähler (Mo…So, «Werktag
       typisch») statt Datum, Schalter «zeitweise (*) ausblenden / abgesetzt zeigen». Gilt auch für Güterzug-Tabelle-Links.
+      → fahrplan-verstehen PR #19, URL `wtag=1…7|wt`, `zw=normal|aus`; Tabelle verlinkt `&wtag=<erster Verkehrstag>`.
 - [ ] **K** Güterzüge als NGE-JSON (hier, `nge_fahrplan/`): Quelle `publikation.json.gz` statt HRDF, je eine Datei
       Mo / Di–Fr / Sa / So, Linien nach Achse gefärbt, zeitweise getrennt. Abgleich mit der Handskizze Güter West.
 - [ ] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
@@ -157,10 +160,6 @@ die Güterzug-Tabelle neu (Links oben).
       J–L erst nach H/I (H ändert die Zuglisten). Reihenfolge J → L → K (J liefert den Tagesfilter für L).
 
 ## 5. Nachträge
-- 21.11. Violett als G (PR #5), RhB- und 636xx-Güterzüge in der Tabelle, Vereina als Autoverlad, «mod» aufgenommen;
-  Tabelle 2104 Fahrten (Mo 1156, Di–Fr 1405–1442, Sa 645, So 386). Label-Korrektur Bergstrecken als PR #6 offen.
-- 22.11. PR #6 drin, grafapla 2026/2025 neu, Tabelle 2156 Fahrten (Mo 1178, Di–Fr 1445–1474, Sa 667, So 402);
-  Kandersteg–Brig 18, SOB 791 25 Güterzug-Fahrten, Lötschberg-Achse 58.
 - 22.11. B: `gz_list.py` aus dem Chat nachgebaut (fahrplan-verstehen PR #9), Ausgabe = Tabelle (2156 Zeilen, Tage,
   Klassen, Achsen gleich). Regel ergänzt: RhB-G 5xxx über Pischahorn nicht als Vereina-Autoverlad.
 - 22.11. D (PR «grafapla-felder-d»): Ursachen am PDF – gestapelte Nummern gleicher Trasse (nur 1 Zug erkannt), Nummer
@@ -214,3 +213,10 @@ die Güterzug-Tabelle neu (Links oben).
   wählt die kleinste Lücke statt der ersten → Bruchstücke (Basel RB Nordkopf–Hagnau) hängen am Zug. Güterzug-Liste
   2188 → 2125 Zeilen (~100 Bruchstücke weg, ~40 echte Varianten neu, z. B. 62449 Mo 11 / Di–Fr 25).
   Nach Merge: grafapla `year=2026`, `year=2025` → `daten.yml` → Güterzug-Tabelle neu importieren (Zeilenzahl ändert sich).
+- 10.12. Tabelle nach H neu: 2124 Fahrten (Mo 1167, Di–Fr 1417–1447, Sa 665, So 403) = Release; Muster-Liste neu (Mo–Fr 666,
+  täglich 171, Di–Sa 156), Legende 98,7 %. Neue Achse «Gotthard / Luino / Chiasso» (1 Zug) hat wie «MGB» keine Zeile in der
+  Übersicht. J (fahrplan-verstehen PR #19): «Publikation für» wie Datum / Mo…So / Werktag typisch (= verkehrt Di, Mi *und*
+  Do); zeitweise = an diesem Tag nur über VP mit «*» → normal / abgesetzt (Standard, blass, Kursbuch «*») / aus. Im Vergleich
+  gilt das Datum. Basel–Olten Fr: 594 Fahrten, davon 339 zeitweise (Anteil R/G nicht ausgezählt).
+  Tabelle Spalte B schon auf `&wtag=MATCH("x",I:O,0)` umgestellt (wirkt nach dem Merge). Nach Merge: nichts weiter starten
+  (Push auf main baut die Seite).
