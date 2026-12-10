@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 10.12.2026 (nach L)
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 10.12.2026 (nach L und Plausibilisierung Güterzüge)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -102,6 +102,13 @@ Zugzahlen (data.sbb.ch) → Mengenabgleich (NNP-Vergleich, `abgleich_nnp_zugzahl
   791 SOB. Lötschberg-Autoverlad ist in 352 nicht gezeichnet.
 - **Simplon 222/223** enthalten keine Güterzüge (laut Zugzahlen ~32/Tag).
 - **Achse** nach Feldnummer: 540/541/531 Gotthard, 351/352/391 Lötschberg, 222/223 Simplon (nicht nach Stationsnamen).
+- **Senkrechter Strich = Halt, auch über Stunden**: der Leser hängt an Stückenden oft einen fremden an (61095 LTF an 10:05,
+  42014 Basel RB an 00:46). `build_pub.ende_kuerzen` (nur G/L): Halt > 90′ an einem Stückende → die Zeit, die zum Nachbarn
+  passt. `zeit_ort`: unmögliche Sprünge (> 150 km/h Luftlinie, verschränkte Lagen 50332/61091) → längste mögliche Folge,
+  aber nur wenn ≥ die Hälfte bleibt (Vereina: Zeiten im RhB-Blatt zu knapp, bleibt wie gelesen).
+- **Lücken** (Linie im Feld ohne Nummer gelesen, z. B. Bözberg): `build_pub` füllt u→v mit dem häufigsten Weg der anderen
+  G/L, wenn mehr Züge mit Zwischenpunkten fahren als springen, ≤ 120 km/h; Merkmal 2 = «Durchfahrt (ergänzt)».
+  Wo alle springen, ist es echt (Gotthard/Ceneri-Basistunnel, Eppenberg, NBS Rothrist–Wanzwil).
 - Seiten sind teils doppelt gedruckt (gleiche Zeitspanne) → übersprungen. Stationskopf zweizeilig.
 - **Doppelte Stationen** wo Felder überlappen: in `build_pub.merge` bereinigt (F). Doppelungen *innerhalb* eines Felds
   bleiben (gleiche Nummer, andere VP/Lage, nächster Punkt).
@@ -161,15 +168,10 @@ die Güterzug-Tabelle neu (Links oben).
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
-- [ ] **M** Stationszuordnung RhB «Klus» (Prättigau) → fälschlich Klus SO (Leser/`build_pub`, Nachtrag 10.12.). Klein.
+- [x] **M** Stationszuordnung RhB «Klus» (Prättigau) → fälschlich Klus SO. → Leser `grafapla_rhb.name_matcher` sucht
+      zuerst den vollen Name («Klus (B)» = KLUB, auch «Rank (Spw)», «Büel (Spw)»); wirkt nach dem Lauf «Grafische Fahrplaene».
 
 ## 5. Nachträge
-- 23.11. E: **GZVJ gibt es nur 2020–2023** (BAV-Archivliste alter fahrplanfelder.ch-Links seit 2009), 2024–2027 404.
-  Massgebend ist die Listenseite oev-info.ch mit Filtern Jahr (IDs 2026=2184746, 2025=1753514) und EVU. **MGB** =
-  `GMGBS`/`GMGBW` 2019–2025, **2026 nicht publiziert**; fehlte bisher (Suffix S/W nicht geprobt), ebenso `GDB1–3`
-  2025. **zb**: nicht unter den EVU-Filtern, keine Datei 2018–2026 → keine grafischen Fahrpläne (GZVJ nur S. 1 gelesen).
-  2026 Liste = unsere 161 Dateien (vollständig). `grafapla.py` nutzt jetzt die Jahresliste; Leser überspringt GMGB*/GDB*.
-  Güterzug-Tabelle unverändert (keine neuen Züge). Nach Merge: `grafapla.yml` für 2025 starten (nur Dateiliste neu).
 - 23.11. F (fahrplan-verstehen PR #10): Überlappung wird in `build_pub` aufgelöst, nicht im Leser. Je Punkt: gleiche
   Zeit → eins; Stückende-Ankunft + Stückanfang-Abfahrt → ein Halt; Widerspruch → Mehrheit der Felder, dann Stück weiter
   innen (40002: 531 statt 540 bei RYUE–FL). Läufe mit Doppelpunkt R/G/L 800/129/41 → 141/54/25, Rest nur innerhalb eines
@@ -220,3 +222,8 @@ die Güterzug-Tabelle neu (Links oben).
   (≥ ½ der Züge gleich weiter, ≤ 30 km je Seite) als feste Strecke. **Fund:** RhB «Klus» → Klus SO (Klus–Seewis-Pardisla 151 km
   Luftlinie, 5207/5305/5307) → Schritt M. Lange Luftlinien sind sonst echt (60001/60005 Lausanne-Triage–RBL ohne Zwischenpunkte,
   Basistunnel). Nach Merge: nichts starten (Push auf main baut die Seite).
+- 10.12. abends, Fund Daniel in der Ansicht L (61095 nach Brig wieder Lausanne, Klus, 42014 Basel springt, 67608
+  Huttwil→Rothrist, Webmuster Pratteln→Brugg/Hendschiken). Drei Ursachen, siehe Fallstricke: Halte-Striche an Stückenden
+  (1125 gekürzt), verschränkte Lagen (721 Punkte weg, 19 Läufe belassen), Lücken (834 gefüllt, 7325 ergänzte G-Punkte;
+  1759 offen, v. a. Basistunnel). Sprünge > 8 km: Lücken 1941 → 1242, unmöglich schnell 313 → 48 (Rest 110–150 km/h).
+  Reisezüge unverändert (Punkt für Punkt gleich), alle G/L-Nummern bleiben. fahrplan-verstehen PR #21, NGE-fahrplan PR #25.
