@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 10.12.2026
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 10.12.2026 (nach L)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -59,6 +59,9 @@ Seite, Funktionen:
   Fahrplänen (mit G und L); Vergleich legt HRDF darüber (wie publiziert / abweichend > 3′ / nur publiziert / nur heute).
 - **Zuglauf** `?zug=<nr>&zugquelle=…` (`showZug`): ganzer Lauf eines Zugs auf der Karte; Absprung aus Panel und
   aus der Güterzug-Tabelle (Spalte «Zuglauf»).
+- **Güterverkehr-Netz** (`openGV`/`drawGV`, URL `gv=1&gvab=&gvachse=&gvw=1`): Karte aller Güterzüge, Breite = Zugnummern
+  am Tag aus «Publikation für» oder Ø Mo–So, Farbe = Achse; Abschnitt → Züge + Bildfahrplan auf **fester Strecke**
+  (`state.fix`, URL `pfad=<uic>,…`), auch über reine Güterstrecken, die `buildCorridor` (nur HRDF) nicht findet.
 - **Umweg-Prüfung** (`segKm`): Stück zwischen zwei Streckenstationen wird geteilt, wenn ein Zwischenpunkt > 3 km
   vom Korridor liegt (RE1 via Goppenstein, PR #7).
 - **Geschätzt:** km als Luftlinie, Ein-/Zweigleisigkeit aus Begegnungen, Durchfahrtszeiten linear, Wenden ↺ vermutet.
@@ -124,7 +127,7 @@ Begründung: B zuerst (klein, macht die Tabelle reproduzierbar, Grundlage für a
 am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F Schönheitsfehler; C grösserer Aufwand
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
-**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt L (Ansicht Güterverkehr)»
+**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt K (Güterzüge als NGE-JSON)»
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -155,23 +158,12 @@ die Güterzug-Tabelle neu (Links oben).
       → fahrplan-verstehen PR #19, URL `wtag=1…7|wt`, `zw=normal|aus`; Tabelle verlinkt `&wtag=<erster Verkehrstag>`.
 - [ ] **K** Güterzüge als NGE-JSON (hier, `nge_fahrplan/`): Quelle `publikation.json.gz` statt HRDF, je eine Datei
       Mo / Di–Fr / Sa / So, Linien nach Achse gefärbt, zeitweise getrennt. Abgleich mit der Handskizze Güter West.
-- [ ] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
+- [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
-      J–L erst nach H/I (H ändert die Zuglisten). Reihenfolge J → L → K (J liefert den Tagesfilter für L).
+      → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
+- [ ] **M** Stationszuordnung RhB «Klus» (Prättigau) → fälschlich Klus SO (Leser/`build_pub`, Nachtrag 10.12.). Klein.
 
 ## 5. Nachträge
-- 22.11. B: `gz_list.py` aus dem Chat nachgebaut (fahrplan-verstehen PR #9), Ausgabe = Tabelle (2156 Zeilen, Tage,
-  Klassen, Achsen gleich). Regel ergänzt: RhB-G 5xxx über Pischahorn nicht als Vereina-Autoverlad.
-- 22.11. D (PR «grafapla-felder-d»): Ursachen am PDF – gestapelte Nummern gleicher Trasse (nur 1 Zug erkannt), Nummer
-  in Verlängerung von Ausfahrstummeln (Lausanne-Triage), zufällige Wahl an Verzweigungen, Sprung über Rangierbahnhof
-  (Dänken). Leser nutzt jetzt Strich-Vielfachheit + Zeichenreihenfolge (Abschnitt 3). Alle 161 Felder: Gegenprobe
-  98,3 → 98,6 %, G-Stücke mit Nummer 15 624 → 16 699, ohne 5 075 → 4 424, R ohne 38 673 → 31 218. G ohne: 115 61→35 %,
-  152 48→38 %, 451 33→21 %, 412 +124 Züge. Rest in 113–117 = Kurzstücke im Bahnhof, 531 = Striche ausserhalb des
-  Zeitfensters (stehen auf Nachbarseite). Lausanne-Triage 114–117 R bleibt ~95 % («abweichend»). `tools/qa.py` neu.
-  Nach Merge: grafapla 2026+2025 und `daten.yml` gelaufen, Tabelle neu: 2179 Fahrten (Mo 1187, Di–Fr 1453–1482,
-  Sa 671, So 407), Gotthard 247, Lötschberg 61; Muster-Liste A14:C38 von Hand neu (feste Werte!), Legende 98,6 %.
-- 22.11. Leere Abschnitte 2026 (Blätter ab 01.06. während Totalsperren): Payerne–Murten (252), Iselle–Domodossola
-  (222/223). 2025 war Payerne–Murten gezeichnet → Idee: Rückgriff auf 2025 für gesperrte Abschnitte (wie MOB in C).
 - 23.11. E: **GZVJ gibt es nur 2020–2023** (BAV-Archivliste alter fahrplanfelder.ch-Links seit 2009), 2024–2027 404.
   Massgebend ist die Listenseite oev-info.ch mit Filtern Jahr (IDs 2026=2184746, 2025=1753514) und EVU. **MGB** =
   `GMGBS`/`GMGBW` 2019–2025, **2026 nicht publiziert**; fehlte bisher (Suffix S/W nicht geprobt), ebenso `GDB1–3`
@@ -220,3 +212,11 @@ die Güterzug-Tabelle neu (Links oben).
   gilt das Datum. Basel–Olten Fr: 594 Fahrten, davon 339 zeitweise (Anteil R/G nicht ausgezählt).
   Tabelle Spalte B schon auf `&wtag=MATCH("x",I:O,0)` umgestellt (wirkt nach dem Merge). Nach Merge: nichts weiter starten
   (Push auf main baut die Seite).
+- 10.12. L (fahrplan-verstehen PR #20): CSV zählt alle VP zusammen → Seite rechnet dieselben Abschnitte aus der Publikation
+  (Gegenprobe alle G/alle VP: 2098/2098 gleich wie `gueterabschnitte.csv`). Je Tag zählen **Zugnummern**, nicht Teilstücke:
+  H-Varianten tragen gemeinsame Stücke doppelt (41014 Bellinzona). Alle Achsen Mo 1103, Di 1391, Sa 597, So 344 Nummern
+  (Tabelle Zeilen 1167/1447/665/403). Achse je Nummer aus `gueterzuege.json` (Pages), Gruppen Gotthard > Lötschberg >
+  Simplon > Luino/Chiasso > Vereina > MGB > RhB > ohne Alpenachse. Bildfahrplan: Abschnitt auf dem Laufweg verlängert
+  (≥ ½ der Züge gleich weiter, ≤ 30 km je Seite) als feste Strecke. **Fund:** RhB «Klus» → Klus SO (Klus–Seewis-Pardisla 151 km
+  Luftlinie, 5207/5305/5307) → Schritt M. Lange Luftlinien sind sonst echt (60001/60005 Lausanne-Triage–RBL ohne Zwischenpunkte,
+  Basistunnel). Nach Merge: nichts starten (Push auf main baut die Seite).
