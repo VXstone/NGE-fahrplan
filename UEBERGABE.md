@@ -11,7 +11,8 @@ Gilt für beide Repos: **VXstone/NGE-fahrplan** (dieses) und **VXstone/fahrplan-
 - **Netz aus der Sitzung gesperrt:** tp-info.ch, oev-info.ch, data.sbb.ch, opentransportdata.swiss. Alles Holen läuft
   über **GitHub Actions**; Ergebnisse liegen in Releases. GitHub selbst ist erreichbar.
 - **Workflows anstossen** (Claude, wenn nötig): `gh api repos/VXstone/<repo>/actions/workflows/<datei>/dispatches -X POST
-  -f ref=main -f 'inputs[year]=2025'`. Leeres `year` nimmt den Vorgabewert 2026, nicht die Liste. Läufe ansehen:
+  -f ref=main -f 'inputs[year]=2025'`. Leeres `year` = 2026, 2025, 2024 nacheinander. grafapla läuft nie parallel
+  (`concurrency`, `max-parallel: 1`; 10.12. fünf parallele Läufe → PDF-Server langsam, alle am Zeitlimit abgebrochen). Läufe ansehen:
   `gh api repos/VXstone/<repo>/actions/runs`; Secrets sind über den Proxy nicht lesbar. Vorher prüfen, ob schon ein Lauf
   fürs selbe Jahr läuft (zwei schreiben ins selbe Release). Ein Dispatch-Lauf kann kein *neues* Release anlegen.
 - **Von selbst:** `grafapla.yml` läuft bei Merge nach main, wenn sich `tools/grafapla*.py` oder der Workflow ändert
