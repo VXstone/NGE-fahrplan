@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       year:
-        description: "Fahrplanjahr"
+        description: "Fahrplanjahr (leer = 2026, 2025, 2024 nacheinander)"
         required: false
-        default: "2026"
+        default: ""
   # auch nach jedem Merge nach main, der den Leser ändert (dann 2026, 2025, 2024) – niemand muss mehr von Hand starten;
   # fahrplan-verstehen zieht danach selbst nach (nachziehen.yml)
   push:
@@ -23,11 +23,18 @@ on:
 permissions:
   contents: write
 
+# Nie zwei Läufe gleichzeitig: parallel überlastet das den PDF-Server (10.12.: 5 Läufe, PDFs holen 53′ statt 16′,
+# alle am Zeitlimit abgebrochen). Ein weiterer Lauf wartet, bis der laufende fertig ist.
+concurrency:
+  group: grafapla
+  cancel-in-progress: false
+
 jobs:
   holen:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
+      max-parallel: 1
       matrix:
         year: ${{ fromJSON(inputs.year && format('["{0}"]', inputs.year) || '["2026","2025","2024"]') }}
     steps:
