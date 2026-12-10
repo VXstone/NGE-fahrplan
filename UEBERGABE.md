@@ -5,20 +5,25 @@ Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. 
 Gilt für beide Repos: **VXstone/NGE-fahrplan** (dieses) und **VXstone/fahrplan-verstehen** (dort nur Verweis hierher).
 
 ## 0. Arbeitsweise
-- **Daniel merged** PRs und legt Releases an. Aus der Sitzung: Branch pushen, PR per `gh api …/pulls` (REST);
+- **Abmachung (10.12.): Daniel merged nur noch, alles andere stösst Claude an oder läuft von selbst.** Keine «Run
+  workflow»-Anweisungen mehr an Daniel. Daniel legt nur neue Releases an, wenn eins fehlt. Aus der Sitzung: Branch pushen, PR per `gh api …/pulls` (REST);
   `gh pr create`, `gh release download/upload` gehen über GraphQL und sind gesperrt → `gh api` bzw. `curl` mit Token.
 - **Netz aus der Sitzung gesperrt:** tp-info.ch, oev-info.ch, data.sbb.ch, opentransportdata.swiss. Alles Holen läuft
   über **GitHub Actions**; Ergebnisse liegen in Releases. GitHub selbst ist erreichbar.
-- **Workflows anstossen:** `gh api repos/VXstone/<repo>/actions/workflows/<datei>/dispatches -X POST -f ref=main`.
-  `grafapla.yml` läuft **nicht** auf Push nach main (nur Branches grafapla*), nach jedem Merge von Hand starten.
-  Ein Dispatch-Lauf kann kein *neues* Release anlegen, nur in bestehende hochladen.
+- **Workflows anstossen** (Claude, wenn nötig): `gh api repos/VXstone/<repo>/actions/workflows/<datei>/dispatches -X POST
+  -f ref=main -f 'inputs[year]=2025'`. Leeres `year` nimmt den Vorgabewert 2026, nicht die Liste. Läufe ansehen:
+  `gh api repos/VXstone/<repo>/actions/runs`; Secrets sind über den Proxy nicht lesbar. Vorher prüfen, ob schon ein Lauf
+  fürs selbe Jahr läuft (zwei schreiben ins selbe Release). Ein Dispatch-Lauf kann kein *neues* Release anlegen.
+- **Von selbst:** `grafapla.yml` läuft bei Merge nach main, wenn sich `tools/grafapla*.py` oder der Workflow ändert
+  (2026, 2025, 2024). fahrplan-verstehen: «Daten und Seite» bei jedem Merge nach main und Mi/Sa;
+  `nachziehen.yml` stündlich: neuere `grafapla_*_zuege` als die Publikation und kein grafapla-Lauf aktiv → «Daten und Seite».
 - **Zuerst ansehen, dann behaupten.** Was nur angenommen ist, so benennen. Vor «fehlt» in den Feldlisten nachschauen
   (BLS/SOB stecken in SBB-Feldern, siehe 3).
 - Jede Änderung am Leser mit der **Gegenprobe Reisezüge vs. HRDF** prüfen (`tools/qa.py`, Abschnitt 2): Trefferquote
   darf nicht sinken (Stand 98,6 % auf ±1,5′, alle 161 Felder 2026).
 - Topologie/Gleiszahlen gehören nach **VXstone/topo-daten** (eigene Übergabe dort), hier nichts Paralleles bauen.
-- **Am Ende jedes Schritts** in der Antwort an Daniel: direkte Links zu allem, was er ausführen muss (PR, Workflow-Seite
-  mit «Run workflow», Eingabe z. B. `year=2025`), in der Reihenfolge, und den **Prompt für den nächsten Schritt** zum Kopieren.
+- **Am Ende jedes Schritts** in der Antwort an Daniel: die PR-Links zum Mergen (in der Reihenfolge) und was danach von
+  selbst läuft, dazu den **Prompt für den nächsten Schritt** zum Kopieren.
 
 ### Links zum Ausführen
 | Was | Link |
