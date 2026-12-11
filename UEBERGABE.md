@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 10.12.2026 (nach L und Plausibilisierung Güterzüge)
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 11.12.2026 (nach K: Güterzüge als NGE)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -45,6 +45,7 @@ Gilt für beide Repos: **VXstone/NGE-fahrplan** (dieses) und **VXstone/fahrplan-
 | Teil | Zweck |
 |---|---|
 | `nge_fahrplan/` | HRDF + atlas/DIDOK + topo-daten-Betriebspunkte → NGE-JSON (Netzgrafik-Editor). Details README |
+| `nge_fahrplan/gueter.py`, `gueter` | Güterzüge der Publikation → NGE je Mo/Di–Fr/Sa/So (Systemtrassen), Abgleich mit `examples/gueter_west_skizze.json` (Handskizze 13.11.) |
 | `tools/fahrplandaten.py`, `fahrplandaten.yml` | samstags: HRDF, Stationen, **Zugzahlen** (data.sbb.ch `zugzahlen`, `zugzahlen_pro_monat`) → Release, `stand.json` |
 | `tools/grafapla.py` | grafische Fahrpläne holen: `oev-info.ch`/`tp-info.ch …/grafapla/{Jahr}/G{feld}.pdf`, Listenseite mit Jahresfilter `?year=<id>&items_per_page=1000` (massgebend), `?page=N` + Proben G100–999 und Bahnkürzel × Suffix |
 | `tools/grafapla_verzeichnis.py`, `grafapla-verzeichnis.yml` | Erkundung (Dispatch): Listenseiten, Filter (Jahr, EVU), einzelne PDFs (Seiten, Farben, Text) → `erkundung_verzeichnis.json` im Release grafapla-2026 |
@@ -59,7 +60,7 @@ Gilt für beide Repos: **VXstone/NGE-fahrplan** (dieses) und **VXstone/fahrplan-
 |---|---|
 | `tools/build_data.py` | HRDF-Bahnfahrten des Jahres → `web/data/fahrplan.json.gz` (Format im README) |
 | `tools/build_pub.py` | grafapla-Züge → `web/data/publikation.json.gz` `{meta, st_add, tr:[[zug,kat,felder,vp,flat]]}` |
-| `daten.yml` | Mi+Sa 04:41 UTC, Dispatch, Push main: beide Dateien bauen → Release `daten` + Pages |
+| `daten.yml` | Mi+Sa 04:41 UTC, Dispatch, Push main: beide Dateien bauen → Release `daten` + Pages; ruft `nge_fahrplan gueter` → `gueter_nge.zip` + Tagesdateien im Release `daten` |
 | `web/app.js` | Seite: Strecke A–B (via) + Datum → Bildfahrplan, Knotenlupe, Kursbuch, Kreuzungen, Anschlüsse |
 
 Seite, Funktionen:
@@ -135,14 +136,14 @@ Zugzahlen (data.sbb.ch) → Mengenabgleich (NNP-Vergleich, `abgleich_nnp_zugzahl
 - Die Original-PDF-ZIPs liegen noch in den öffentlichen Releases grafapla-2026/-2025; löschen kann nur Daniel.
 
 ## 4. Offene Schritte
-**Reihenfolge:** B → D → E → F → C → G. Ein Chat je Schritt, nacheinander (gleicher Code).
+**Reihenfolge:** B → D → E → F → C → G → … → K → N. Ein Chat je Schritt, nacheinander (gleicher Code).
 Einstieg (Daniel kopiert): «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt X» = Freigabe für Branch + PR,
 Workflows anstossen, Güterzug-Tabelle schreiben. Am Ende: Schritt abhaken, Nachtrag in 5, PR für die Übergabe.
 Begründung: B zuerst (klein, macht die Tabelle reproduzierbar, Grundlage für alles Weitere); D bringt beim Güterverkehr
 am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F Schönheitsfehler; C grösserer Aufwand
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
-**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt K (Güterzüge als NGE-JSON)»
+**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt N (NGE Güter lesbar machen)»
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -171,8 +172,13 @@ die Güterzug-Tabelle neu (Links oben).
       So), VP mit «*» erscheinen an jedem passenden Tag (~½ der G-Züge). Neu: Wochentag-Wähler (Mo…So, «Werktag
       typisch») statt Datum, Schalter «zeitweise (*) ausblenden / abgesetzt zeigen». Gilt auch für Güterzug-Tabelle-Links.
       → fahrplan-verstehen PR #19, URL `wtag=1…7|wt`, `zw=normal|aus`; Tabelle verlinkt `&wtag=<erster Verkehrstag>`.
-- [ ] **K** Güterzüge als NGE-JSON (hier, `nge_fahrplan/`): Quelle `publikation.json.gz` statt HRDF, je eine Datei
+- [x] **K** Güterzüge als NGE-JSON (hier, `nge_fahrplan/`): Quelle `publikation.json.gz` statt HRDF, je eine Datei
       Mo / Di–Fr / Sa / So, Linien nach Achse gefärbt, zeitweise getrennt. Abgleich mit der Handskizze Güter West.
+      → `nge_fahrplan/gueter.py` (Systemtrassen statt Zugläufe), Aufruf in fahrplan-verstehen `daten.yml`, Nachtrag 11.12.
+- [ ] **N** NGE Güter lesbar machen: Layout nach Daniels Regeln (Linien waagrecht/senkrecht, Perlschnur) für die
+      Hauptachsen als `positions` im Repo (`examples/gueter_positionen.json`, `--positions`), Knoten an den
+      Hauptachsen ausdünnen (Othmarsingen ~150 Anschlüsse), Befunde des Abgleichs mit Daniel durchgehen
+      (`gueter_<J>_abgleich_skizze.md`), Skizzen-Spec danach korrigieren/erweitern (Lötschberg, Genf, Bern–Thun).
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
@@ -180,18 +186,6 @@ die Güterzug-Tabelle neu (Links oben).
       zuerst den vollen Name («Klus (B)» = KLUB, auch «Rank (Spw)», «Büel (Spw)»); wirkt nach dem Lauf «Grafische Fahrplaene».
 
 ## 5. Nachträge
-- 23.11. F (fahrplan-verstehen PR #10): Überlappung wird in `build_pub` aufgelöst, nicht im Leser. Je Punkt: gleiche
-  Zeit → eins; Stückende-Ankunft + Stückanfang-Abfahrt → ein Halt; Widerspruch → Mehrheit der Felder, dann Stück weiter
-  innen (40002: 531 statt 540 bei RYUE–FL). Läufe mit Doppelpunkt R/G/L 800/129/41 → 141/54/25, Rest nur innerhalb eines
-  Felds. Publikation vs. HRDF An-oder-Ab 98,99 → 99,05 %, An-und-Ab 77,5 → 78,4 %. Güterzug-Liste 2179 Zeilen, nur «via»
-  bei 13 Zügen sauberer. Leser unverändert → grafapla nicht neu; nach Merge `daten.yml` starten, Tabelle (nur «via») in C mit neu.
-- 24.11. C: `grafapla_quer.py` (Zeit waagrecht, Bänder, Stunden aus Zahlen oder Stundenlinien, gedrehte Seite MOB).
-  MGB/MOB/BOB nur 2025, CJ 2026 ohne Textebene → `grafapla.py` holt das Vorjahr ins ZIP `vorjahr/`, Feld `stand`
-  «Fahrplan 2025», `qa.py` zählt es nicht zur Gesamtquote. Gegen HRDF 2026 (nur Anhalt): CJ 98 %, MGB 82 % (Oberalp
-  ±3′, Fahrplan geändert?), BOB 76 %, MOB 54 % (≈ +1,3′ systematisch, ungeklärt) – build_pub verwirft unpassende R.
-  Güterzüge neu: MGB 9 (Visp–Zermatt 42xx, Oberalp 6831); MOB/BOB/CJ ohne Güterzüge. MGB «A 24xx» = Autoverlad
-  Furka → L mit `art`. **DB Basel Bad GDB1–3 und CJ 2026: Zugnummern als Kurven, keine Schrift** → nur mit
-  Texterkennung (eigener Schritt, falls gewünscht). Ast `grafapla-c-pdf` (einmalig PDFs 2025 geholt) kann weg.
 - 24.11. G gemerged (fahrplan-verstehen PR #12: `build_gleise.py`, `gleise.json`, `gueterabschnitte.csv`, Quelle
   topo-daten, ODbL). PR #11 (`gz_list` Achse «MGB») gemerged, `daten.yml` gelaufen. Güterzug-Tabelle: 9 MGB-Zeilen
   von Hand an der Sortierstelle eingefügt (Zeilen 64–71, 151), statt neu importiert → 2188 Fahrten (Mo 1196, Di–Fr
@@ -239,3 +233,10 @@ die Güterzug-Tabelle neu (Links oben).
   gefüllt), 50581 Brugg (Leser springt in Othmarsingen auf Heitersberg-Linie eines anderen Zugs), Handy: Beschriftung lief
   nicht mit. → fahrplan-verstehen PR #23: G ≤ 110 km/h, Zeit nicht rückwärts, Läufe ≤ 3 km/20′ verbinden, Ast mit Sprung
   > 6 km kostet 5 Punkte (ausser Sprünge, die ≥ 3 Nummern machen = Tunnel). Rest: Mägenwil bleibt bei 50581 (1 km neben).
+- 11.12. K (PR «gueter-nge-k» + fahrplan-verstehen PR «gueter-nge»): ganze Zugläufe bündeln sich nicht (Di–Fr 1665 Läufe →
+  1638 Linien, ±3′ nur −7 %), abschnittsweise gibt es Systemtrassen (Basel RB–Möhlin :18 in 17 h, Erstfeld–Flüelen :14 in
+  22 h) → Lagen je Abschnitt, verkettet. Knoten 3 km (239), Zeit am Hauptpunkt. Di–Fr 1724 Läufe → 576 Systemtrassen
+  (≥ 2 h) / 1360 alle; ~¾ der G-Läufe sind zeitweise (*). Lädt im echten NGE (`tools/check_in_nge.sh`, Standalone-Bild
+  geprüft), aber Hauptachsen dicht (→ N). Abgleich Skizze (79 Abschnitte): trifft 11, teilweise 35, andere Lage 25,
+  kein Güterzug 8. In der Publikation 2026 keine G 4xxxx–6xxxx über Moutier, Sonceboz, Vallorbe (Felder 201–204,
+  281/282, 291–312 gelesen, nur R/L); LT→Daillens 7–10′ statt 15′ der Skizze; Romont→Fribourg ~17′ statt 35′ («ROM» = ?).
