@@ -18,6 +18,8 @@ Gilt für beide Repos: **VXstone/NGE-fahrplan** (dieses) und **VXstone/fahrplan-
 - **Von selbst:** `grafapla.yml` läuft bei Merge nach main, wenn sich `tools/grafapla*.py` oder der Workflow ändert
   (2026, 2025, 2024). fahrplan-verstehen: «Daten und Seite» bei jedem Merge nach main und Mi/Sa;
   `nachziehen.yml` stündlich: neuere `grafapla_*_zuege` als die Publikation und kein grafapla-Lauf aktiv → «Daten und Seite».
+  **GitHub verzögert Zeitpläne hier um Stunden** (daten.yml früh geplant, läuft 13–18 Uhr; nachziehen lief bis 11.12.
+  morgens nie von selbst) → nach jedem grafapla-Lauf prüft Claude selbst und startet «Daten und Seite» bei Bedarf.
 - **Zuerst ansehen, dann behaupten.** Was nur angenommen ist, so benennen. Vor «fehlt» in den Feldlisten nachschauen
   (BLS/SOB stecken in SBB-Feldern, siehe 3).
 - Jede Änderung am Leser mit der **Gegenprobe Reisezüge vs. HRDF** prüfen (`tools/qa.py`, Abschnitt 2): Trefferquote
@@ -233,3 +235,7 @@ die Güterzug-Tabelle neu (Links oben).
   (1125 gekürzt), verschränkte Lagen (721 Punkte weg, 19 Läufe belassen), Lücken (834 gefüllt, 7325 ergänzte G-Punkte;
   1759 offen, v. a. Basistunnel). Sprünge > 8 km: Lücken 1941 → 1242, unmöglich schnell 313 → 48 (Rest 110–150 km/h).
   Reisezüge unverändert (Punkt für Punkt gleich), alle G/L-Nummern bleiben. fahrplan-verstehen PR #21, NGE-fahrplan PR #25.
+- 11.12. Fund Daniel: 40341 Pratteln→Immensee (Punkt der anderen Variante 779* in Feld 501 → Lücke zu schnell, nicht
+  gefüllt), 50581 Brugg (Leser springt in Othmarsingen auf Heitersberg-Linie eines anderen Zugs), Handy: Beschriftung lief
+  nicht mit. → fahrplan-verstehen PR #23: G ≤ 110 km/h, Zeit nicht rückwärts, Läufe ≤ 3 km/20′ verbinden, Ast mit Sprung
+  > 6 km kostet 5 Punkte (ausser Sprünge, die ≥ 3 Nummern machen = Tunnel). Rest: Mägenwil bleibt bei 50581 (1 km neben).
