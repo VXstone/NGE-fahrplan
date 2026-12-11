@@ -207,3 +207,36 @@ MGB Sommer/Winter → Feld `MGB`, MOB, BOB, CJ). Blätter, die im Jahr fehlen od
 2025, CJ 2026 ohne Textebene), holt `grafapla.py` aus dem Vorjahr (ZIP-Ordner `vorjahr/`); das Feld trägt dann
 `"stand": "Fahrplan 2025"` und zählt in `tools/qa.py` nicht zur Gesamtquote. DB Basel Bad (`GDB1–3`) wird übersprungen:
 die Zugnummern sind dort Kurven, keine Schrift.
+
+## Güterzüge als Netzgrafik (`gueter`)
+
+Macht aus den Güterzügen der Publikation (grafische Fahrpläne, aufbereitet in
+[fahrplan-verstehen](https://github.com/VXstone/fahrplan-verstehen), Release `daten`) je eine NGE-Datei für
+**Mo, Di–Fr, Sa, So**. Der Workflow «Daten und Seite» dort ruft es bei jedem Lauf auf und legt das Ergebnis ins
+Release `daten` (`gueter_nge.zip`, dazu die vier Tagesdateien und der Abgleich mit der Handskizze).
+
+```bash
+python -m nge_fahrplan gueter --pub publikation.json.gz --gz gueterzuege.json \
+       --skizze examples/gueter_west_skizze.json --out nge_gueter
+```
+
+- **Knoten:** Betriebspunkte im Umkreis von 3 km (`--radius`) werden ein Knoten; Rangierbahnhöfe nach Namen
+  (Basel RB, RBL, Lausanne-Triage, Chiasso Smistamento, Biel). Feste Knoten sind die Hauptknoten der Güterzug-Liste
+  und der Handskizze, dazu Verzweigungen (≥ 3 Richtungen mit Güterverkehr) und häufige Start-/Zielpunkte.
+  Die Zeit eines Knotens ist die am Punkt, der ihm am nächsten liegt; Halte dazwischen zählen als `numberOfStops`.
+- **Systemtrassen:** Güterzüge fahren kaum mit derselben Minute über den ganzen Lauf, wohl aber abschnittsweise.
+  Je Abschnitt bilden Fahrten mit Abfahrt ±2′ und Fahrzeit ±3′ eine Lage (über alle Stunden); Lagen werden zu
+  Trassen verkettet, wo die meisten Züge weiterfahren. Takt aus den Stunden: ≥ 16 → 60′, ≥ 8 nur gerade/ungerade
+  → 120/120+, sonst Zeitkategorie «einzeln». Jede Richtung eine eigene Linie (one_way). Name = erste Zugnummer
+  (+ Anzahl weiterer); Relation, Stunden und alle Nummern in `*_linien.json`.
+- **Zeitweise (*)** wie die Seite: Di–Fr regelmässig nur, wenn an allen vier Tagen ohne «*». Zeitweise Fahrten
+  bilden eigene Trassen (Zeitkategorie «zeitweise» bzw. «zeitweise einzeln», Label «Status»).
+- **Farbe = Achse** (eigene Kategorien G-Gott, G-Lötb, G-Simp, G-LuCh, G-CH, G-RhB, G-MGB mit den Farben der
+  Ansicht «Güterverkehr»). Filter-Vorlagen in der Datei: «regelmässig (ohne *)», «nur <Achse>».
+- **Zwei Dateien je Tag:** `gueter_<J>_<Tag>.json` nur Systemtrassen (Lage in ≥ 2 Stunden), `…_alle.json` mit
+  allen Lagen (auf den Hauptachsen sehr dicht: jeder Zug eine eigene Lage).
+- **Layout** geografisch (`--upk`, Standard 100); in NGE verschobene Knoten mit `positions` sichern und mit
+  `--positions` wiederverwenden.
+- **Abgleich Handskizze** (`--skizze`): je Abschnitt der Skizze die Fahrten der Publikation (Di–Fr), wie viele die
+  Minute ±3′ und die Fahrzeit treffen, und die häufigsten Lagen → `gueter_<J>_abgleich_skizze.md/.json`.
+  `examples/gueter_west_skizze.json` ist die Lesart der Handskizze Güter West vom 13.11.2026.
