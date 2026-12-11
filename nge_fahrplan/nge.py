@@ -91,6 +91,8 @@ class Builder:
         self._id = {"node": 0, "port": 0, "section": 0, "trainrun": 0, "resource": 0, "transition": 0}
         self._latlon: dict[str, tuple] = {}
         self.warnings: list[str] = []
+        self.labels: list[dict] = []
+        self.label_groups: list[dict] = []
 
     def _next(self, kind: str) -> int:
         v = self._id[kind]
@@ -111,12 +113,26 @@ class Builder:
                        + ", ".join(str(e["shortName"]) for e in self.meta[table]))
 
     # ---------- Knoten ----------
-    def node(self, abbr: str, name: str | None = None) -> dict:
+    def label(self, text: str, group: str = "Labels") -> int:
+        """Label fuer Linien (Filter in NGE); Gruppe wird bei Bedarf angelegt."""
+        g = next((x for x in self.label_groups if x["name"] == group), None)
+        if g is None:
+            g = {"id": len(self.label_groups), "name": group, "labelRef": "Trainrun"}
+            self.label_groups.append(g)
+        lab = next((x for x in self.labels if x["label"] == text and x["labelGroupId"] == g["id"]), None)
+        if lab is None:
+            lab = {"id": len(self.labels), "label": text, "labelGroupId": g["id"], "labelRef": "Trainrun"}
+            self.labels.append(lab)
+        return lab["id"]
+
+    def node(self, abbr: str, name: str | None = None, latlon: tuple | None = None) -> dict:
         key = abbr.upper()
         if key in self.nodes:
             return self.nodes[key]
+        if latlon:
+            self._latlon[key] = tuple(latlon)
         st = None
-        if self.db:
+        if self.db and not latlon:
             try:
                 st = self.db.resolve(abbr)
             except KeyError as e:
@@ -125,7 +141,7 @@ class Builder:
         bp = st.abbr if st and st.abbr else abbr
         if st and st.lat is not None:
             self._latlon[key] = (st.lat, st.lon)
-        elif key not in self.positions:
+        elif key not in self.positions and key not in self._latlon:
             self.warnings.append(f"{abbr}: keine Koordinate – Position bitte in NGE setzen")
         n = {
             "id": self._next("node"), "betriebspunktName": bp, "fullName": full,
@@ -169,9 +185,10 @@ class Builder:
             "categoryId": self._meta_id("trainrunCategories", spec.get("category", "S")),
             "frequencyId": self._meta_id("trainrunFrequencies", spec.get("frequency", "60")),
             "trainrunTimeCategoryId": self._meta_id("trainrunTimeCategories", spec.get("timeCategory", "7/24")),
-            "labelIds": [], "direction": spec.get("direction", "round_trip"),
+            "labelIds": [self.label(t, g) for g, t in spec.get("labels", [])],
+            "direction": spec.get("direction", "round_trip"),
         })
-        nodes = [self.node(s["at"], s.get("name")) for s in stops]
+        nodes = [self.node(s["at"], s.get("name"), s.get("latlon")) for s in stops]
         for a, b in zip(nodes, nodes[1:]):
             if a is b:
                 raise ValueError(f"{spec.get('name')}: Knoten {a['betriebspunktName']} doppelt hintereinander")
@@ -326,7 +343,7 @@ class Builder:
         return {
             "nodes": nodes, "trainrunSections": self.sections, "trainruns": self.trainruns,
             "resources": self.resources, "metadata": self.meta, "freeFloatingTexts": [],
-            "labels": [], "labelGroups": [], "filterData": {"filterSettings": []},
+            "labels": self.labels, "labelGroups": self.label_groups, "filterData": {"filterSettings": []},
         }
 
 

@@ -10,5 +10,5 @@ cp "$A" "$DIR/src/integration-testing/test-data/nge_fahrplan_a.json"
 cp "$B" "$DIR/src/integration-testing/test-data/nge_fahrplan_b.json"
 cp "$(dirname "$0")/nge-fahrplan-import.test.spec.ts" "$DIR/src/integration-testing/"
 cd "$DIR"
-[ -d node_modules ] || npm ci --no-audit --no-fund
+[ -d node_modules ] || npm ci --no-audit --no-fund || npm install --no-audit --no-fund   # Lock-Datei von NGE nicht immer passend
 npx ng test -c ci --include src/integration-testing/nge-fahrplan-import.test.spec.ts

@@ -24,3 +24,15 @@ Aus UEBERGABE.md Abschnitt 5 verschoben (älteste zuerst).
   2025. **zb**: nicht unter den EVU-Filtern, keine Datei 2018–2026 → keine grafischen Fahrpläne (GZVJ nur S. 1 gelesen).
   2026 Liste = unsere 161 Dateien (vollständig). `grafapla.py` nutzt jetzt die Jahresliste; Leser überspringt GMGB*/GDB*.
   Güterzug-Tabelle unverändert (keine neuen Züge). Nach Merge: `grafapla.yml` für 2025 starten (nur Dateiliste neu).
+- 23.11. F (fahrplan-verstehen PR #10): Überlappung wird in `build_pub` aufgelöst, nicht im Leser. Je Punkt: gleiche
+  Zeit → eins; Stückende-Ankunft + Stückanfang-Abfahrt → ein Halt; Widerspruch → Mehrheit der Felder, dann Stück weiter
+  innen (40002: 531 statt 540 bei RYUE–FL). Läufe mit Doppelpunkt R/G/L 800/129/41 → 141/54/25, Rest nur innerhalb eines
+  Felds. Publikation vs. HRDF An-oder-Ab 98,99 → 99,05 %, An-und-Ab 77,5 → 78,4 %. Güterzug-Liste 2179 Zeilen, nur «via»
+  bei 13 Zügen sauberer. Leser unverändert → grafapla nicht neu; nach Merge `daten.yml` starten, Tabelle (nur «via») in C mit neu.
+- 24.11. C: `grafapla_quer.py` (Zeit waagrecht, Bänder, Stunden aus Zahlen oder Stundenlinien, gedrehte Seite MOB).
+  MGB/MOB/BOB nur 2025, CJ 2026 ohne Textebene → `grafapla.py` holt das Vorjahr ins ZIP `vorjahr/`, Feld `stand`
+  «Fahrplan 2025», `qa.py` zählt es nicht zur Gesamtquote. Gegen HRDF 2026 (nur Anhalt): CJ 98 %, MGB 82 % (Oberalp
+  ±3′, Fahrplan geändert?), BOB 76 %, MOB 54 % (≈ +1,3′ systematisch, ungeklärt) – build_pub verwirft unpassende R.
+  Güterzüge neu: MGB 9 (Visp–Zermatt 42xx, Oberalp 6831); MOB/BOB/CJ ohne Güterzüge. MGB «A 24xx» = Autoverlad
+  Furka → L mit `art`. **DB Basel Bad GDB1–3 und CJ 2026: Zugnummern als Kurven, keine Schrift** → nur mit
+  Texterkennung (eigener Schritt, falls gewünscht). Ast `grafapla-c-pdf` (einmalig PDFs 2025 geholt) kann weg.

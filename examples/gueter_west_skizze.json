@@ -1,0 +1,762 @@
+{
+ "name": "Güterverkehr West (aus Handskizze)",
+ "quelle": "Handskizze Daniel Eckenstein, gelesen am 13.11.2026 (Annahmen: RB, DMT, MOU, SCB aus der Lage; ROM im Bild «Lutry?»)",
+ "positions": {
+  "RB": [
+   1076,
+   204
+  ],
+  "DMT": [
+   948,
+   304
+  ],
+  "MOU": [
+   905,
+   405
+  ],
+  "BI": [
+   716,
+   540
+  ],
+  "SCB": [
+   660,
+   448
+  ],
+  "LT": [
+   336,
+   1060
+  ],
+  "VAL": [
+   260,
+   836
+  ],
+  "DAIL": [
+   372,
+   924
+  ],
+  "CHV": [
+   414,
+   838
+  ],
+  "YV": [
+   440,
+   760
+  ],
+  "NE": [
+   464,
+   692
+  ],
+  "CORN": [
+   576,
+   640
+  ],
+  "SO": [
+   1022,
+   624
+  ],
+  "HRK": [
+   1172,
+   624
+  ],
+  "KZ": [
+   688,
+   750
+  ],
+  "ABE": [
+   762,
+   750
+  ],
+  "LY": [
+   816,
+   750
+  ],
+  "PUI": [
+   588,
+   1010
+  ],
+  "PAL": [
+   608,
+   980
+  ],
+  "ROM": [
+   648,
+   908
+  ],
+  "FRI": [
+   672,
+   856
+  ],
+  "BN": [
+   740,
+   830
+  ]
+ },
+ "trainruns": [
+  {
+   "name": "G RB-SCB Süd",
+   "category": "G",
+   "frequency": "120",
+   "direction": "one_way",
+   "stops": [
+    {
+     "at": "RB",
+     "name": "Basel RB",
+     "dep": 2
+    },
+    {
+     "at": "DMT",
+     "arr": 51,
+     "dep": 56
+    },
+    {
+     "at": "MOU",
+     "arr": 12,
+     "dep": 12,
+     "pass": true
+    },
+    {
+     "at": "BI",
+     "arr": 0,
+     "dep": 10
+    },
+    {
+     "at": "SCB",
+     "arr": 20
+    }
+   ]
+  },
+  {
+   "name": "G SCB-RB Nord (Zwischenzeiten abgeleitet)",
+   "category": "G",
+   "frequency": "120+",
+   "direction": "one_way",
+   "stops": [
+    {
+     "at": "SCB",
+     "dep": 40
+    },
+    {
+     "at": "BI",
+     "arr": 50,
+     "dep": 78
+    },
+    {
+     "at": "MOU",
+     "arr": 126,
+     "dep": 126,
+     "pass": true
+    },
+    {
+     "at": "DMT",
+     "arr": 142,
+     "dep": 147
+    },
+    {
+     "at": "RB",
+     "name": "Basel RB",
+     "arr": 196
+    }
+   ]
+  },
+  {
+   "name": "G LT-VAL",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "LT",
+     "dep": 23
+    },
+    {
+     "at": "DAIL",
+     "arr": 38,
+     "dep": 38,
+     "pass": true
+    },
+    {
+     "at": "VAL",
+     "arr": 53
+    }
+   ],
+   "back": [
+    {
+     "at": "VAL",
+     "dep": 4
+    },
+    {
+     "at": "DAIL",
+     "arr": 25,
+     "dep": 25,
+     "pass": true
+    },
+    {
+     "at": "LT",
+     "arr": 41
+    }
+   ]
+  },
+  {
+   "name": "G LT-CORN 1",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "LT",
+     "dep": 8
+    },
+    {
+     "at": "DAIL",
+     "arr": 23,
+     "dep": 23,
+     "pass": true
+    },
+    {
+     "at": "YV",
+     "arr": 37,
+     "dep": 37,
+     "pass": true
+    },
+    {
+     "at": "NE",
+     "arr": 65,
+     "dep": 65,
+     "pass": true
+    },
+    {
+     "at": "CORN",
+     "arr": 72
+    }
+   ],
+   "back": [
+    {
+     "at": "CORN",
+     "dep": 15
+    },
+    {
+     "at": "NE",
+     "arr": 23,
+     "dep": 23,
+     "pass": true
+    },
+    {
+     "at": "YV",
+     "arr": 79,
+     "dep": 79,
+     "pass": true
+    },
+    {
+     "at": "DAIL",
+     "arr": 96,
+     "dep": 96,
+     "pass": true
+    },
+    {
+     "at": "LT",
+     "arr": 109
+    }
+   ]
+  },
+  {
+   "name": "G LT-CORN 2",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "LT",
+     "dep": 45
+    },
+    {
+     "at": "DAIL",
+     "arr": 63,
+     "dep": 63,
+     "pass": true
+    },
+    {
+     "at": "YV",
+     "arr": 80,
+     "dep": 80,
+     "pass": true
+    },
+    {
+     "at": "NE",
+     "arr": 109,
+     "dep": 109,
+     "pass": true
+    },
+    {
+     "at": "CORN",
+     "arr": 115
+    }
+   ],
+   "back": [
+    {
+     "at": "CORN",
+     "dep": 50
+    },
+    {
+     "at": "NE",
+     "arr": 62,
+     "dep": 62,
+     "pass": true
+    },
+    {
+     "at": "YV",
+     "arr": 98,
+     "dep": 98,
+     "pass": true
+    },
+    {
+     "at": "DAIL",
+     "arr": 113,
+     "dep": 113,
+     "pass": true
+    },
+    {
+     "at": "LT",
+     "arr": 126
+    }
+   ]
+  },
+  {
+   "name": "GEX LT-HRK 1 Nord",
+   "category": "GEX",
+   "frequency": "60",
+   "direction": "one_way",
+   "stops": [
+    {
+     "at": "LT",
+     "dep": 58
+    },
+    {
+     "at": "YV",
+     "arr": 84,
+     "dep": 84,
+     "pass": true
+    },
+    {
+     "at": "NE",
+     "arr": 117,
+     "dep": 117,
+     "pass": true
+    },
+    {
+     "at": "CORN",
+     "arr": 123,
+     "dep": 123,
+     "pass": true
+    },
+    {
+     "at": "BI",
+     "arr": 140,
+     "dep": 140,
+     "pass": true
+    },
+    {
+     "at": "SO",
+     "arr": 159,
+     "dep": 159,
+     "pass": true
+    },
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "arr": 177
+    }
+   ]
+  },
+  {
+   "name": "GEX HRK-LT 1 Süd",
+   "category": "GEX",
+   "frequency": "60",
+   "direction": "one_way",
+   "stops": [
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "dep": 11
+    },
+    {
+     "at": "SO",
+     "arr": 29,
+     "dep": 29,
+     "pass": true
+    },
+    {
+     "at": "BI",
+     "arr": 43,
+     "dep": 43,
+     "pass": true
+    },
+    {
+     "at": "CORN",
+     "arr": 63,
+     "dep": 63,
+     "pass": true
+    },
+    {
+     "at": "NE",
+     "arr": 70,
+     "dep": 70,
+     "pass": true
+    },
+    {
+     "at": "YV",
+     "arr": 92,
+     "dep": 92,
+     "pass": true
+    },
+    {
+     "at": "DAIL",
+     "arr": 109,
+     "dep": 139
+    },
+    {
+     "at": "LT",
+     "arr": 153
+    }
+   ]
+  },
+  {
+   "name": "GEX LT-HRK 2",
+   "category": "GEX",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "LT",
+     "dep": 31
+    },
+    {
+     "at": "YV",
+     "arr": 61,
+     "dep": 61,
+     "pass": true
+    },
+    {
+     "at": "NE",
+     "arr": 86,
+     "dep": 86,
+     "pass": true
+    },
+    {
+     "at": "CORN",
+     "arr": 93,
+     "dep": 93,
+     "pass": true
+    },
+    {
+     "at": "BI",
+     "arr": 111,
+     "dep": 111,
+     "pass": true
+    },
+    {
+     "at": "SO",
+     "arr": 129,
+     "dep": 129,
+     "pass": true
+    },
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "arr": 153
+    }
+   ],
+   "back": [
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "dep": 40
+    },
+    {
+     "at": "SO",
+     "arr": 58,
+     "dep": 58,
+     "pass": true
+    },
+    {
+     "at": "BI",
+     "arr": 78,
+     "dep": 78,
+     "pass": true
+    },
+    {
+     "at": "CORN",
+     "arr": 88,
+     "dep": 88,
+     "pass": true
+    },
+    {
+     "at": "NE",
+     "arr": 107,
+     "dep": 107,
+     "pass": true
+    },
+    {
+     "at": "YV",
+     "arr": 160,
+     "dep": 160,
+     "pass": true
+    },
+    {
+     "at": "LT",
+     "arr": 183
+    }
+   ]
+  },
+  {
+   "name": "GEX LT-CHV",
+   "category": "GEX",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "LT",
+     "dep": 15
+    },
+    {
+     "at": "DAIL",
+     "arr": 31,
+     "dep": 31,
+     "pass": true
+    },
+    {
+     "at": "CHV",
+     "arr": 40
+    }
+   ],
+   "back": [
+    {
+     "at": "CHV",
+     "dep": 50
+    },
+    {
+     "at": "DAIL",
+     "arr": 57,
+     "dep": 57,
+     "pass": true
+    },
+    {
+     "at": "LT",
+     "arr": 72
+    }
+   ]
+  },
+  {
+   "name": "G KZ-LY",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "KZ",
+     "dep": 21
+    },
+    {
+     "at": "ABE",
+     "arr": 38,
+     "dep": 41
+    },
+    {
+     "at": "LY",
+     "arr": 50
+    }
+   ],
+   "back": [
+    {
+     "at": "LY",
+     "dep": 8
+    },
+    {
+     "at": "ABE",
+     "arr": 17,
+     "dep": 23
+    },
+    {
+     "at": "KZ",
+     "arr": 40
+    }
+   ]
+  },
+  {
+   "name": "G LT-BN",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "LT",
+     "dep": 48
+    },
+    {
+     "at": "PUI",
+     "arr": 77,
+     "dep": 77,
+     "pass": true
+    },
+    {
+     "at": "PAL",
+     "arr": 84,
+     "dep": 84,
+     "pass": true
+    },
+    {
+     "at": "ROM",
+     "name": "Romont (Annahme, im Bild «Lutry?»)",
+     "arr": 101,
+     "dep": 101,
+     "pass": true
+    },
+    {
+     "at": "FRI",
+     "arr": 136,
+     "dep": 136,
+     "pass": true
+    },
+    {
+     "at": "BN",
+     "arr": 161
+    }
+   ],
+   "back": [
+    {
+     "at": "BN",
+     "dep": 13
+    },
+    {
+     "at": "FRI",
+     "arr": 41,
+     "dep": 41,
+     "pass": true
+    },
+    {
+     "at": "ROM",
+     "name": "Romont (Annahme, im Bild «Lutry?»)",
+     "arr": 77,
+     "dep": 77,
+     "pass": true
+    },
+    {
+     "at": "PAL",
+     "arr": 95,
+     "dep": 95,
+     "pass": true
+    },
+    {
+     "at": "PUI",
+     "arr": 101,
+     "dep": 101,
+     "pass": true
+    },
+    {
+     "at": "LT",
+     "arr": 124
+    }
+   ]
+  },
+  {
+   "name": "G SO-HRK 1 (Fortsetzung West offen)",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "SO",
+     "dep": 27
+    },
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "arr": 62
+    }
+   ],
+   "back": [
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "dep": 15
+    },
+    {
+     "at": "SO",
+     "arr": 37
+    }
+   ]
+  },
+  {
+   "name": "G SO-HRK 2 (Fortsetzung West offen)",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "SO",
+     "dep": 30
+    },
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "arr": 65
+    }
+   ],
+   "back": [
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "dep": 33
+    },
+    {
+     "at": "SO",
+     "arr": 50
+    }
+   ]
+  },
+  {
+   "name": "G SO-HRK 3 (Fortsetzung West offen)",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "SO",
+     "dep": 0
+    },
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "arr": 23
+    }
+   ],
+   "back": [
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "dep": 7
+    },
+    {
+     "at": "SO",
+     "arr": 33
+    }
+   ]
+  },
+  {
+   "name": "G SO-HRK 4 (Fortsetzung West offen)",
+   "category": "G",
+   "frequency": "60",
+   "stops": [
+    {
+     "at": "SO",
+     "dep": 57
+    },
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "arr": 79
+    }
+   ],
+   "back": [
+    {
+     "at": "HRK",
+     "name": "Härkingen",
+     "dep": 35
+    },
+    {
+     "at": "SO",
+     "arr": 64
+    }
+   ]
+  }
+ ]
+}

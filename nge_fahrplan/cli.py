@@ -138,6 +138,19 @@ def cmd_positions(a):
     print(f"{len(pos)} Positionen -> {a.out}", file=sys.stderr)
 
 
+def cmd_gueter(a):
+    from . import gueter
+    pos = json.loads(Path(a.positions).read_text()) if a.positions else None
+    st = gueter.bauen(Path(a.pub), Path(a.out), Path(a.gz) if a.gz else None, a.radius, a.upk, pos,
+                      Path(a.skizze) if a.skizze else None)
+    for tag, z in st["dateien"].items():
+        for f, d in z["dateien"].items():
+            print(f"{tag:6} {z['zuege']:5} Züge, {z.get('laeufe', 0):5} Läufe -> {d['linien']:5} Trassen, "
+                  f"{d['abschnitte']:5} Abschnitte, {d['knoten']:3} Knoten -> {Path(a.out) / f}", file=sys.stderr)
+    if "abgleich_skizze" in st:
+        print("Abgleich Skizze:", st["abgleich_skizze"], file=sys.stderr)
+
+
 def cmd_run(a):
     """extract + suggest + build in einem Schritt."""
     work = Path(a.work)
@@ -220,6 +233,15 @@ def main(argv=None):
     p.add_argument("--name", default="NGE Netz"); p.add_argument("--work", default="work")
     p.add_argument("--grundtakt", action="store_true", help="nur ganztaegige Lagen (ohne HVZ/zeitweise)")
     p.add_argument("--out", default="netzgrafik.json")
+
+    p = sub("gueter", cmd_gueter, "Gueterzuege der Publikation (grafische Fahrplaene) -> NGE je Mo, Di-Fr, Sa, So")
+    p.add_argument("--pub", required=True, help="publikation.json.gz (Release 'daten' von fahrplan-verstehen)")
+    p.add_argument("--gz", help="gueterzuege.json (Achse je Zugnummer wie die Seite)")
+    p.add_argument("--out", default="nge_gueter")
+    p.add_argument("--radius", type=float, default=3.0, help="km: Betriebspunkte im Umkreis gehoeren zum Knoten")
+    p.add_argument("--skizze", help="Spec der Handskizze (examples/gueter_west_skizze.json) fuer den Abgleich")
+    buildopts(p)
+    p.set_defaults(upk=100)
 
     p = sub("validate", cmd_validate, "NGE-JSON pruefen"); p.add_argument("file")
     p = sub("departures", cmd_departures, "Minuten an einem Knoten")
