@@ -128,6 +128,34 @@ class Gueter(unittest.TestCase):
         self.assertTrue(ab["zeilen"])
         self.assertTrue((out / "gueter_2026_abgleich_skizze.md").read_text().startswith("# Abgleich"))
 
+    def test_ausduennen(self):
+        """Reiner Durchgangsknoten fällt weg, wenn er nicht geschützt ist; Halte/Zeiten bleiben."""
+        pub = gueter.Publikation(json.load(gzip.open(self.pub, "rt", encoding="utf-8")))
+        kn = gueter.Knoten(pub, duennen=False)
+        self.assertIn("ZF", kn.knoten)
+        kn.ausduennen(set())
+        self.assertNotIn("ZF", kn.knoten)
+        self.assertIn("ZF", kn.ausgeduennt)
+        r = next(r for r in pub.runs if r["zug"] == "50004")
+        self.assertEqual([s["at"] for s in kn.lauf(r)[0]][0], "RB")
+        self.assertNotIn("ZF", [s["at"] for s in kn.lauf(r)[0]])
+
+    def test_schema_layout(self):
+        """Hauptknoten senkrecht übereinander, Durchgangsknoten dazwischen als Perle auf derselben Linie."""
+        schema = self.tmp / "schema.json"
+        schema.write_text(json.dumps({"raster": {"RB": [0, 0], "OL": [0, 4], "LZ": [0, 8]}}))
+        out = self.tmp / "schema"
+        st = gueter.bauen(self.pub, out, schema=schema, duennen=False)
+        pos = json.loads((out / "gueter_2026_positionen.json").read_text())
+        self.assertEqual(st["layout"]["hauptknoten"], 3)
+        self.assertEqual(len({pos[k][0] for k in ("RB", "OL", "ZF", "LZ")}), 1)        # eine senkrechte Linie
+        self.assertTrue(pos["RB"][1] < pos["OL"][1] < pos["ZF"][1] < pos["LZ"][1])
+        d = json.loads((out / "gueter_2026_Di-Fr.json").read_text())
+        n = {x["betriebspunktName"]: x for x in d["nodes"]}
+        self.assertEqual([n["OL"]["positionX"], n["OL"]["positionY"]], pos["OL"])
+        # Abstand nach Knotengrösse: OL tiefer als RB samt seiner Höhe
+        self.assertGreater(pos["OL"][1] - pos["RB"][1], 64)
+
 
 if __name__ == "__main__":
     unittest.main()
