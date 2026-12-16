@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 11.12.2026 (nach K: Güterzüge als NGE)
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 16.12.2026 (nach N: NGE Güter lesbar)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -136,14 +136,14 @@ Zugzahlen (data.sbb.ch) → Mengenabgleich (NNP-Vergleich, `abgleich_nnp_zugzahl
 - Die Original-PDF-ZIPs liegen noch in den öffentlichen Releases grafapla-2026/-2025; löschen kann nur Daniel.
 
 ## 4. Offene Schritte
-**Reihenfolge:** B → D → E → F → C → G → … → K → N. Ein Chat je Schritt, nacheinander (gleicher Code).
+**Reihenfolge:** B → D → E → F → C → G → … → K → N → O. Ein Chat je Schritt, nacheinander (gleicher Code).
 Einstieg (Daniel kopiert): «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt X» = Freigabe für Branch + PR,
 Workflows anstossen, Güterzug-Tabelle schreiben. Am Ende: Schritt abhaken, Nachtrag in 5, PR für die Übergabe.
 Begründung: B zuerst (klein, macht die Tabelle reproduzierbar, Grundlage für alles Weitere); D bringt beim Güterverkehr
 am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F Schönheitsfehler; C grösserer Aufwand
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
-**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt N (NGE Güter lesbar machen)»
+**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt O (Skizze Güter West korrigieren)»
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -175,10 +175,13 @@ die Güterzug-Tabelle neu (Links oben).
 - [x] **K** Güterzüge als NGE-JSON (hier, `nge_fahrplan/`): Quelle `publikation.json.gz` statt HRDF, je eine Datei
       Mo / Di–Fr / Sa / So, Linien nach Achse gefärbt, zeitweise getrennt. Abgleich mit der Handskizze Güter West.
       → `nge_fahrplan/gueter.py` (Systemtrassen statt Zugläufe), Aufruf in fahrplan-verstehen `daten.yml`, Nachtrag 11.12.
-- [ ] **N** NGE Güter lesbar machen: Layout nach Daniels Regeln (Linien waagrecht/senkrecht, Perlschnur) für die
-      Hauptachsen als `positions` im Repo (`examples/gueter_positionen.json`, `--positions`), Knoten an den
-      Hauptachsen ausdünnen (Othmarsingen ~150 Anschlüsse), Befunde des Abgleichs mit Daniel durchgehen
-      (`gueter_<J>_abgleich_skizze.md`), Skizzen-Spec danach korrigieren/erweitern (Lötschberg, Genf, Bern–Thun).
+- [x] **N** NGE Güter lesbar machen: Schema-Layout `examples/gueter_schema.json` (Raster der Hauptknoten, statt
+      fester Pixel-`positions`, damit neue Knoten mitkommen), Perlschnur, Abstände nach Knotengrösse, Ausdünnen.
+      → PR «gueter-nge-n», Nachtrag 16.12. Befunde des Abgleichs an Daniel gestellt (Fragen im Chat 16.12.).
+- [ ] **O** Skizze Güter West (`examples/gueter_west_skizze.json`) nach Daniels Antworten zu N korrigieren
+      (Jura RB–DMT–MOU–BI–SCB und Vallorbe ohne G 2026, LT→DAIL 15′ vs 7–10′, «ROM», NE↔YV 53–56′ vs 38–41′,
+      KZ–LY nur 1–3 Züge) und erweitern (Lötschberg, Genf, Bern–Thun; Kandidaten = häufigste Lagen in
+      `gueter_<J>_Di-Fr_linien.json`). Danach Abgleich neu (läuft mit «Daten und Seite»).
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
@@ -186,11 +189,6 @@ die Güterzug-Tabelle neu (Links oben).
       zuerst den vollen Name («Klus (B)» = KLUB, auch «Rank (Spw)», «Büel (Spw)»); wirkt nach dem Lauf «Grafische Fahrplaene».
 
 ## 5. Nachträge
-- 24.11. G gemerged (fahrplan-verstehen PR #12: `build_gleise.py`, `gleise.json`, `gueterabschnitte.csv`, Quelle
-  topo-daten, ODbL). PR #11 (`gz_list` Achse «MGB») gemerged, `daten.yml` gelaufen. Güterzug-Tabelle: 9 MGB-Zeilen
-  von Hand an der Sortierstelle eingefügt (Zeilen 64–71, 151), statt neu importiert → 2188 Fahrten (Mo 1196, Di–Fr
-  1463–1492, Sa 680, So 412) = Release. Muster-Liste nachgezogen (Mo–Fr 675, täglich 170, Mo–Sa 69), Legende «Nicht
-  enthalten» angepasst. Achse «MGB» hat keine Zeile in der Alpenachsen-Tabelle der Übersicht.
 - 08.12. HRDF in `daten` ist seit 05.12. **Fahrplan 2027**; grafapla-2027 gibt es nicht (oev-info.ch hat 2027 noch nicht,
   kein Jahresfilter, alle ~1700 Namen 404) → Publikation fehlte auf der Seite (404). fahrplan-verstehen PR #15: Rückfall
   aufs neueste vorhandene Jahr, `meta.jahr`. PR #16 (I): Jahreswahl «Fahrplan 2026/2025», `publikation_<J>.json.gz`,
@@ -240,3 +238,11 @@ die Güterzug-Tabelle neu (Links oben).
   geprüft), aber Hauptachsen dicht (→ N). Abgleich Skizze (79 Abschnitte): trifft 11, teilweise 35, andere Lage 25,
   kein Güterzug 8. In der Publikation 2026 keine G 4xxxx–6xxxx über Moutier, Sonceboz, Vallorbe (Felder 201–204,
   281/282, 291–312 gelesen, nur R/L); LT→Daillens 7–10′ statt 15′ der Skizze; Romont→Fribourg ~17′ statt 35′ («ROM» = ?).
+- 16.12. N (PR «gueter-nge-n»): **Ausdünnen** 239 → 169 Knoten (70 reine Durchgänge: Möhlin, Lupfig, Sins, Schwyz …),
+  Di–Fr 576 → 476 Trassen, 3633 → 2456 Abschnitte; 124 Kurzstücke nur zwischen weggelassenen Knoten fallen weg
+  (`kurzstuecke_weg`). Othmarsingen bleibt ~160 Ports (Di–Fr): das sind ~80 Trassen durch eine echte Verzweigung,
+  weniger nur mit weniger Linien. **Layout** aus `examples/gueter_schema.json` (80 Hauptknoten im Raster; Achse
+  Neuchâtel–Olten–Zürich eine Zeile, Gotthard, Lötschberg, Jurasüdfuss–Lausanne, Rhone je eine Gerade), Rest Perlschnur
+  bzw. angelehnt; Abstände nach Ports je Seite (NGE: Breite = Ports oben/unten × 32), keine Überdeckung in den 8 Dateien.
+  Ausgabe `gueter_<J>_positionen.json`. Schräg bleiben u. a. BG–WE, WUER–RBL, OPS–ZAS, Ostschweiz/RhB (angelehnt).
+  Wirkt nach Merge mit dem nächsten «Daten und Seite» (Claude stösst an).

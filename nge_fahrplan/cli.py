@@ -141,8 +141,9 @@ def cmd_positions(a):
 def cmd_gueter(a):
     from . import gueter
     pos = json.loads(Path(a.positions).read_text()) if a.positions else None
+    schema = None if a.schema == "keins" else Path(a.schema) if a.schema else gueter.SCHEMA
     st = gueter.bauen(Path(a.pub), Path(a.out), Path(a.gz) if a.gz else None, a.radius, a.upk, pos,
-                      Path(a.skizze) if a.skizze else None)
+                      Path(a.skizze) if a.skizze else None, schema=schema, duennen=not a.alle_knoten)
     for tag, z in st["dateien"].items():
         for f, d in z["dateien"].items():
             print(f"{tag:6} {z['zuege']:5} Züge, {z.get('laeufe', 0):5} Läufe -> {d['linien']:5} Trassen, "
@@ -240,6 +241,9 @@ def main(argv=None):
     p.add_argument("--out", default="nge_gueter")
     p.add_argument("--radius", type=float, default=3.0, help="km: Betriebspunkte im Umkreis gehoeren zum Knoten")
     p.add_argument("--skizze", help="Spec der Handskizze (examples/gueter_west_skizze.json) fuer den Abgleich")
+    p.add_argument("--schema", help="Schema-Layout der Hauptknoten (Standard examples/gueter_schema.json; "
+                                    "'keins' = geografisch)")
+    p.add_argument("--alle-knoten", action="store_true", help="reine Durchgangsknoten nicht ausduennen")
     buildopts(p)
     p.set_defaults(upk=100)
 
