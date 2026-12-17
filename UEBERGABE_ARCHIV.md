@@ -52,3 +52,12 @@ Aus UEBERGABE.md Abschnitt 5 verschoben (älteste zuerst).
   nächste» (PR «Fahrplanjahr nach dem Fahrplanwechsel»). fahrplan-verstehen PR #17: Seite führt mehrere Fahrplanjahre
   (`fahrplan_<J>.json.gz`, `fahrplan_jahre.json`), Datum wählt das Jahr, Vorjahr bleibt aus dem Release, Publikation per
   UIC (`st_ref`) jedem Jahr zugeordnet. Rückblick also ab Fahrplan 2026 (2025 nicht mehr geholt).
+- 09.12. H: Vermengung entstand schon im **Leser** (`parse_pdf`, Zusammenführen je Nummer: 6147 endet in beiden Lagen in
+  Brig). Neu dort `_ende_passt`/`_widerspruch`, in `build_pub` Varianten-Läufe (PR «leser-varianten-h» + fahrplan-verstehen
+  PR «build-pub-varianten-h»). Lokal 2026, SBB-Layout neu gelesen: Einträge R/G/L 87 030/16 706/10 349 → 87 986/17 172/10 547,
+  ohne Nummer R/G 33 665/4 430 → 32 772/3 854, mehrere VP + doppelte Station R/G/L 464/103/94 → 189/40/47. Gegenprobe
+  98,62 → 98,73 %. Publikation (gegen HRDF 2026): Läufe R/G/L 12 869/2 493/2 387 → 12 689/2 481/2 430, Doppelpunkt
+  150/54/88 → 127/65/87 (G: vermengte Stücke jetzt in beiden Varianten), An-oder-Ab 98,69 → 98,78 %. `join_clusters`
+  wählt die kleinste Lücke statt der ersten → Bruchstücke (Basel RB Nordkopf–Hagnau) hängen am Zug. Güterzug-Liste
+  2188 → 2125 Zeilen (~100 Bruchstücke weg, ~40 echte Varianten neu, z. B. 62449 Mo 11 / Di–Fr 25).
+  Nach Merge: grafapla `year=2026`, `year=2025` → `daten.yml` → Güterzug-Tabelle neu importieren (Zeilenzahl ändert sich).
