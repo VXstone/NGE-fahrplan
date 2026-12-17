@@ -26,6 +26,9 @@ Regeln
   - Farbe = Achse (Kategorie je Achse, Farben wie die Ansicht «Güterverkehr» der Seite); Labels «Achse» und
     «Status», Filter-Vorlagen «regelmässig (ohne *)» und «nur <Achse>».
   - ``abgleich``: Handskizze (Spec) gegen die Publikation, je Skizzenabschnitt.
+  - Ausdünnen (Schritt N): reine Durchgangsknoten (nicht fest, ≥ 90 % über zwei Nachbarn, wenig Enden) fallen weg.
+  - Layout (Schritt N): Hauptknoten aus ``examples/gueter_schema.json`` auf einem Raster (waagrecht/senkrecht),
+    Durchgangsknoten als Perlschnur, Abstände nach Knotengrösse (``schema_raster``, ``schema_px``).
 Quelle: Systemaufgabe Kundeninformation (SKI), oev-info.ch – Lizenz ungeklärt.
 """
 from __future__ import annotations
@@ -78,6 +81,16 @@ FESTE_KNOTEN = [
     "Delémont", "Rothrist", "Moutier", "Sonceboz-Sombeval", "Chavornay", "Cornaux NE", "Härkingen Post", "Kerzers",
     "Aarberg", "Lyss", "Puidoux", "Palézieux", "Romont FR", "Zofingen", "Burgdorf",
 ]
+
+
+# Knotenkürzel einer Skizze (--skizze, privat) -> Betriebspunkt der Publikation
+SKIZZE_PUNKTE = {
+    "RB": "Basel SBB RB", "LT": "Lausanne-Triage", "DMT": "Delémont", "MOU": "Moutier", "BI": "Biel/Bienne",
+    "SCB": "Sonceboz-Sombeval", "VAL": "Vallorbe", "DAIL": "Daillens", "CHV": "Chavornay", "YV": "Yverdon-les-Bains",
+    "NE": "Neuchâtel", "CORN": "Cornaux NE", "SO": "Solothurn", "HRK": "Härkingen Post", "KZ": "Kerzers",
+    "ABE": "Aarberg", "LY": "Lyss", "PUI": "Puidoux", "PAL": "Palézieux", "ROM": "Romont FR",
+    "FRI": "Fribourg/Freiburg", "BN": "Bern",
+}
 
 
 def km(a, b) -> float:
@@ -187,7 +200,7 @@ class Publikation:
 class Knoten:
     """Betriebspunkte -> Knoten der Netzgrafik."""
 
-    def __init__(self, pub: Publikation, radius: float = 3.0, min_enden: int = 10):
+    def __init__(self, pub: Publikation, radius: float = 3.0, min_enden: int = 10, duennen: bool = True):
         self.pub = pub
         nb = collections.defaultdict(collections.Counter)
         enden, durch = collections.Counter(), collections.Counter()
@@ -241,6 +254,54 @@ class Knoten:
                 if i not in self.zu and all(km(pub.pos(i), v["latlon"]) > radius / 2 for v in self.knoten.values()):
                     self._neu(None, None, [i], durch)
         self._zuordnen(durch, radius / 2)
+        self.ausgeduennt: list[str] = []
+        self.kurzstuecke_weg = 0
+        if duennen:
+            self.ausduennen(set(FESTE_KNOTEN) | set(SKIZZE_PUNKTE.values()))
+
+    def graph(self) -> tuple[dict, collections.Counter]:
+        """Knotengraph aus allen Läufen: {Knoten: {Nachbar: Fahrten}}, Anfänge/Enden je Knoten."""
+        nb = collections.defaultdict(collections.Counter)
+        enden = collections.Counter()
+        for r in self.pub.runs:
+            for f in self.lauf(r):
+                s = [x["at"] for x in f]
+                enden[s[0]] += 1
+                enden[s[-1]] += 1
+                for a, b in zip(s, s[1:]):
+                    nb[a][b] += 1
+                    nb[b][a] += 1
+        return nb, enden
+
+    def ausduennen(self, geschuetzt: set[str], anteil: float = 0.9, enden_max: float = 0.1):
+        """Reine Durchgangsknoten an den Achsen weglassen (Schritt N): kein Rangierbahnhof, kein fester Knoten,
+        ≥ ``anteil`` der Fahrten über genau zwei Nachbarn und höchstens ``enden_max`` davon beginnen/enden hier.
+        Die Betriebspunkte fallen weg (Halte zählen als numberOfStops); Läufe, die danach keine zwei Knoten
+        mehr berühren (Kurzstücke, ~6 %), fallen weg und werden gezählt."""
+        nb, enden = self.graph()
+        namen = {ab.upper() for _, _, ab in NAMENSKNOTEN}
+        weg = set()
+        for k, v in self.knoten.items():
+            if k in namen or v["name"] in geschuetzt:
+                continue
+            c = nb.get(k)
+            if not c or len(c) < 2:
+                continue
+            tot = sum(c.values())
+            (a, na), (b, nb2) = c.most_common(2)
+            durch = tot / 2
+            if (na + nb2) >= anteil * tot and enden[k] <= max(3, enden_max * durch):
+                weg.add(k)
+        alt = dict(self.zu)
+        for k in weg:
+            for i in self.knoten[k]["pts"]:
+                self.zu.pop(i, None)
+            del self.knoten[k]
+        # Kurzstücke nur zwischen weggelassenen Knoten fallen weg (gezählt in stand.json)
+        self.kurzstuecke_weg = sum(1 for r in self.pub.runs
+                                   if len({alt.get(p[0]) for p in r["pts"]} - {None}) >= 2 and not self.lauf(r))
+        self._abst.clear()
+        self.ausgeduennt = sorted(weg)
 
     def _zuordnen(self, durch, radius):
         kpos = [(k, v["latlon"]) for k, v in self.knoten.items()]
@@ -489,14 +550,6 @@ def trassen(pub: Publikation, kn: Knoten, tage: list[int], tol_min: int = 2, tol
     return linien, dict(zaehl)
 
 
-# Knoten der Handskizze Güter West (examples/gueter_west_skizze.json) -> Betriebspunkt der Publikation
-SKIZZE_PUNKTE = {
-    "RB": "Basel SBB RB", "LT": "Lausanne-Triage", "DMT": "Delémont", "MOU": "Moutier", "BI": "Biel/Bienne",
-    "SCB": "Sonceboz-Sombeval", "VAL": "Vallorbe", "DAIL": "Daillens", "CHV": "Chavornay", "YV": "Yverdon-les-Bains",
-    "NE": "Neuchâtel", "CORN": "Cornaux NE", "SO": "Solothurn", "HRK": "Härkingen Post", "KZ": "Kerzers",
-    "ABE": "Aarberg", "LY": "Lyss", "PUI": "Puidoux", "PAL": "Palézieux", "ROM": "Romont FR",
-    "FRI": "Fribourg/Freiburg", "BN": "Bern",
-}
 
 
 def abgleich(spec: dict, pub: Publikation, kn: Knoten, tage: list[int] = (2, 3, 4, 5), tol: int = 3) -> dict:
@@ -573,6 +626,174 @@ def abgleich_md(ab: dict, jahr) -> str:
     return "\n".join(L) + "\n"
 
 
+# ---------- Schema-Layout (Schritt N): Hauptachsen waagrecht/senkrecht, Perlschnur ----------
+SCHEMA = Path(__file__).resolve().parent.parent / "examples" / "gueter_schema.json"
+GRID = 32
+
+
+def _geo(latlon):
+    lat, lon = latlon
+    return lon * 111.32 * math.cos(math.radians(46.8)), -lat * 111.32
+
+
+def schema_raster(kn: Knoten, nb: dict, raster: dict) -> dict[str, tuple[float, float]]:
+    """Rasterlage aller Knoten mit Güterverkehr.
+
+    1. Hauptknoten aus dem Schema (``raster``: Kürzel -> [x, y, …]).
+    2. Übrige Knoten, die nicht reine Durchgänge sind (≠ 2 Nachbarn): geografisch, an die nächsten vier
+       Hauptknoten angelehnt (Versatz Raster − Geografie, nach Abstand gewichtet), auf ganze Raster gerundet.
+    3. Ketten aus Durchgangsknoten (2 Nachbarn) zwischen zwei gesetzten Knoten: Perlschnur, gleich verteilt auf
+       einem waagrecht/senkrechten Weg (mit einer Ecke; ein Perlenknoten sitzt in der Ecke).
+    """
+    keys = [k for k in kn.knoten if nb.get(k)]
+    geo = {k: _geo(kn.knoten[k]["latlon"]) for k in keys}
+    pos = {k: (float(v[0]), float(v[1])) for k, v in raster.items() if k in geo}
+    fix = list(pos)
+    if len(fix) < 2:
+        return {}
+    # Massstab Raster pro km (Median über Paare von Hauptknoten)
+    q = sorted(math.dist(pos[a], pos[b]) / max(1e-6, math.dist(geo[a], geo[b]))
+               for i, a in enumerate(fix) for b in fix[i + 1:])
+    s = q[len(q) // 2]
+    belegt = {(round(x), round(y)) for x, y in pos.values()}
+
+    def frei(x, y):
+        x, y = round(x), round(y)
+        for r in range(0, 8):
+            for dx in range(-r, r + 1):
+                for dy in range(-r, r + 1):
+                    if max(abs(dx), abs(dy)) == r and (x + dx, y + dy) not in belegt:
+                        belegt.add((x + dx, y + dy))
+                        return float(x + dx), float(y + dy)
+        return float(x), float(y)
+
+    def angelehnt(k):
+        g = geo[k]
+        nah = sorted(fix, key=lambda f: math.dist(g, geo[f]))[:4]
+        w = [1 / max(0.5, math.dist(g, geo[f])) ** 2 for f in nah]
+        x = sum(wi * (pos[f][0] + s * (g[0] - geo[f][0])) for wi, f in zip(w, nah)) / sum(w)
+        y = sum(wi * (pos[f][1] + s * (g[1] - geo[f][1])) for wi, f in zip(w, nah)) / sum(w)
+        return x, y
+
+    perlen = {k for k in keys if k not in pos and len(nb[k]) == 2}
+    for k in sorted((k for k in keys if k not in pos and k not in perlen),
+                    key=lambda k: min(math.dist(geo[k], geo[f]) for f in fix)):
+        pos[k] = frei(*angelehnt(k))
+    # Ketten
+    gesehen = set()
+    for k0 in sorted(perlen):
+        if k0 in gesehen:
+            continue
+        seiten = []
+        for start in nb[k0]:                         # genau zwei Nachbarn
+            prev, cur, teil = k0, start, []
+            while cur in perlen and cur != k0:
+                teil.append(cur)
+                nxt = [n for n in nb[cur] if n != prev]
+                prev, cur = cur, (nxt[0] if nxt else None)
+            seiten.append((teil, cur))
+        (t1, a), (t2, b) = seiten
+        kette = list(reversed(t1)) + [k0] + t2
+        gesehen.update(kette)
+        if a not in pos or b not in pos or a == b or len(set(kette)) < len(kette):
+            for k in kette:
+                pos[k] = frei(*angelehnt(k))
+            continue
+        (ax, ay), (bx, by) = pos[a], pos[b]
+        ecken = [(bx, ay), (ax, by)] if abs(bx - ax) >= abs(by - ay) else [(ax, by), (bx, ay)]
+
+        def weg(e):
+            return [(ax, ay), e, (bx, by)]
+
+        def stoert(e):
+            pts = weg(e)
+            return sum(1 for (x, y) in belegt
+                       for (p1, p2) in zip(pts, pts[1:])
+                       if (min(p1[0], p2[0]) < x < max(p1[0], p2[0]) and abs(y - p1[1]) < 0.5)
+                       or (min(p1[1], p2[1]) < y < max(p1[1], p2[1]) and abs(x - p1[0]) < 0.5))
+        e = min(ecken, key=lambda e: stoert(e) + (10 if (round(e[0]), round(e[1])) in belegt
+                                                  and e not in ((ax, ay), (bx, by)) else 0))
+        pts = weg(e)
+        l1, l2 = math.dist(pts[0], pts[1]), math.dist(pts[1], pts[2])
+        n = len(kette)
+        ts = [(i + 1) * (l1 + l2) / (n + 1) for i in range(n)]
+        if l1 > 0 and l2 > 0 and n:                     # Perle in die Ecke
+            j = min(range(n), key=lambda i: abs(ts[i] - l1))
+            ts[j] = l1
+        for k, t in zip(kette, ts):
+            if t <= l1 and l1 > 0:
+                f = t / l1
+                p = (pts[0][0] + f * (pts[1][0] - pts[0][0]), pts[0][1] + f * (pts[1][1] - pts[0][1]))
+            else:
+                f = (t - l1) / l2 if l2 else 0
+                p = (pts[1][0] + f * (pts[2][0] - pts[1][0]), pts[1][1] + f * (pts[2][1] - pts[1][1]))
+            if (round(p[0]), round(p[1])) in belegt and abs(p[0] - round(p[0])) < 0.3 and abs(p[1] - round(p[1])) < 0.3:
+                p = frei(*p)                            # Zelle schon besetzt: nächste freie
+            pos[k] = (round(p[0], 2), round(p[1], 2))
+            belegt.add((round(p[0]), round(p[1])))
+    return pos
+
+
+def schema_px(raster: dict, linien_listen: list[list[dict]], gap: int = 5 * GRID) -> dict[str, list[int]]:
+    """Raster -> NGE-Koordinaten. Gleiche Rasterspalte/-zeile bleibt gleiches x/y (Linien bleiben waagrecht bzw.
+    senkrecht); Abstände nach der Knotengrösse: Ports je Seite aus allen Dateien (Maximum), Knoten breit wie
+    Ports oben/unten, hoch wie Ports links/rechts. Zeilen zuerst zusammengeschoben, dann Spalten."""
+    from .nge import TOP, BOTTOM, LEFT, RIGHT, align
+    kanten = []
+    for linien in linien_listen:
+        je = collections.Counter()
+        for l in linien:
+            at = [s["at"].upper() for s in l["stops"]]
+            for a, b in zip(at, at[1:]):
+                if a in raster and b in raster:
+                    je[(a, b)] += 1
+        kanten.append(je)
+
+    def groessen(lage):
+        """Ports je Seite (Seite wie NGE aus der Lage), Maximum über die Dateien -> Breite, Höhe."""
+        ports = collections.defaultdict(collections.Counter)
+        for je in kanten:
+            c = collections.defaultdict(collections.Counter)
+            for (a, b), n in je.items():
+                (ax, ay), (bx, by) = lage[a], lage[b]
+                c[a][align(bx - ax, by - ay)] += n
+                c[b][align(ax - bx, ay - by)] += n
+            for k, cc in c.items():
+                for side, n in cc.items():
+                    ports[k][side] = max(ports[k][side], n)
+        w = {k: (max(2, ports[k][TOP], ports[k][BOTTOM]) + 1) * GRID for k in raster}
+        h = {k: (max(2, ports[k][LEFT], ports[k][RIGHT]) + 2) * GRID for k in raster}
+        return w, h
+
+    def schieben(achse, groesse, ueberlappt):
+        werte = sorted({raster[k][achse] for k in raster})
+        glied = collections.defaultdict(list)
+        for k in raster:
+            glied[raster[k][achse]].append(k)
+        px = {}
+        for i, v in enumerate(werte):
+            p = (px[werte[i - 1]] + GRID) if i else 0
+            for u in werte[:i]:
+                for m in glied[u]:
+                    for k in glied[v]:
+                        if ueberlappt(m, k):
+                            p = max(p, px[u] + groesse[m] + gap)
+            px[v] = -(-p // GRID) * GRID
+        return {k: px[raster[k][achse]] for k in raster}
+
+    # Schräge Abschnitte können nach dem Skalieren die Seite wechseln -> Grössen neu, bis es stabil ist
+    lage = {k: tuple(v) for k, v in raster.items()}
+    for _ in range(4):
+        w, h = groessen(lage)
+        ypx = schieben(1, h, lambda m, k: abs(raster[m][0] - raster[k][0]) < 1.5)
+        xpx = schieben(0, w, lambda m, k: ypx[m] < ypx[k] + h[k] + gap and ypx[k] < ypx[m] + h[m] + gap)
+        neu = {k: (xpx[k], ypx[k]) for k in raster}          # wie NGE: Seite aus den Ecken oben links
+        if neu == lage:
+            break
+        lage = neu
+    return {k: [xpx[k], ypx[k]] for k in raster}
+
+
 def filtervorlagen(meta: dict, b: Builder) -> list[dict]:
     """Gespeicherte Filter (in NGE unter Filter wählbar): nur regelmässig, nur je eine Achse."""
     leer = dict(description="", filterNodeLabels=[], filterNoteLabels=[], filterTrainrunLabels=[],
@@ -592,23 +813,39 @@ def filtervorlagen(meta: dict, b: Builder) -> list[dict]:
 
 
 def bauen(pub_path: Path, out: Path, gz_path: Path | None = None, radius: float = 3.0, upk: float = 100,
-          positions: dict | None = None, skizze: Path | None = None, min_stunden: int = 2) -> dict:
+          positions: dict | None = None, skizze: Path | None = None, min_stunden: int = 2,
+          schema: Path | None = SCHEMA, duennen: bool = True) -> dict:
     pubd = json.load(gzip.open(pub_path, "rt", encoding="utf-8"))
     gz = json.load(open(gz_path, encoding="utf-8")) if gz_path else None
     pub = Publikation(pubd, gz)
-    kn = Knoten(pub, radius)
+    kn = Knoten(pub, radius, duennen=duennen)
     meta = metadaten()
     out.mkdir(parents=True, exist_ok=True)
     jahr = pubd["meta"].get("jahr", "")
     stand = dict(quelle=pubd["meta"].get("quelle"), publikation_erzeugt=pubd["meta"].get("erzeugt"), jahr=jahr,
                  lizenz="Systemaufgabe Kundeninformation (SKI), oev-info.ch – Lizenz ungeklärt",
-                 knoten=len(kn.knoten), radius_km=radius, dateien={})
+                 knoten=len(kn.knoten), radius_km=radius, ausgeduennt=kn.ausgeduennt,
+                 kurzstuecke_weg=kn.kurzstuecke_weg, dateien={})
+    # Trassen aller Tage zuerst (das Layout richtet sich nach der grössten Datei)
+    dateien = {}
     for tag, tage in TAGE.items():
         alle, z = trassen(pub, kn, tage)
+        dateien[tag] = (alle, [l for l in alle if len(l["gueter"]["stunden"]) >= min_stunden], z)
+    lage = {}
+    if schema and Path(schema).exists():
+        sd = json.loads(Path(schema).read_text(encoding="utf-8"))
+        nb, _ = kn.graph()
+        r = schema_raster(kn, nb, {k.upper(): v for k, v in sd["raster"].items()})
+        lage = schema_px(r, [d[0] for d in dateien.values()])
+        stand["layout"] = dict(schema=Path(schema).name, hauptknoten=sum(1 for k in sd["raster"] if k.upper() in r),
+                               knoten=len(lage))
+        (out / f"gueter_{jahr}_positionen.json").write_text(json.dumps(lage, indent=0))
+    lage.update({k.upper(): v for k, v in (positions or {}).items()})
+    for tag, (alle, haupt, z) in dateien.items():
         z["dateien"] = {}
         # Hauptdatei: Systemtrassen (Lage in ≥ min_stunden Stunden); «_alle»: auch Einzellagen
-        for art, linien in (("", [l for l in alle if len(l["gueter"]["stunden"]) >= min_stunden]), ("_alle", alle)):
-            b = Builder(None, meta, upk, positions)
+        for art, linien in (("", haupt), ("_alle", alle)):
+            b = Builder(None, meta, upk, lage or None)
             for l in linien:
                 b.trainrun(l)
             d = b.to_json()
@@ -621,14 +858,14 @@ def bauen(pub_path: Path, out: Path, gz_path: Path | None = None, radius: float 
             z["dateien"][f.name] = dict(
                 linien=len(linien), knoten=len(d["nodes"]), abschnitte=len(d["trainrunSections"]),
                 fahrten=sum(l["gueter"]["fahrten"] for l in linien),
+                max_ports=max(((len(n["ports"]), n["betriebspunktName"]) for n in d["nodes"]), default=None),
                 je_achse=dict(collections.Counter(next(t for g, t in l["labels"] if g == "Achse") for l in linien)),
                 je_takt=dict(collections.Counter(f"{l['frequency']} {l['timeCategory']}" for l in linien)))
-        linien = alle
         z["datei"] = f"gueter_{jahr}_{tag}.json"
         stand["dateien"][tag] = z
         (out / f"gueter_{jahr}_{tag}_linien.json").write_text(json.dumps(
             [{k: l[k] for k in ("name", "category", "frequency", "timeCategory", "gueter")}
-             | {"halte": [[s["at"], s.get("arr"), s.get("dep")] for s in l["stops"]]} for l in linien],
+             | {"halte": [[s["at"], s.get("arr"), s.get("dep")] for s in l["stops"]]} for l in alle],
             ensure_ascii=False, indent=0))
     stand["knotenliste"] = {k: dict(name=v["name"], betriebspunkte=sorted(pub.st[i][1] for i in v["pts"]))
                             for k, v in sorted(kn.knoten.items())}

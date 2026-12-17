@@ -217,7 +217,7 @@ Release `daten` (`gueter_nge.zip`, dazu die vier Tagesdateien und der Abgleich m
 
 ```bash
 python -m nge_fahrplan gueter --pub publikation.json.gz --gz gueterzuege.json \
-       --skizze examples/gueter_west_skizze.json --out nge_gueter
+       --out nge_gueter   # optional: --skizze <eigene Skizze>.json
 ```
 
 - **Knoten:** Betriebspunkte im Umkreis von 3 km (`--radius`) werden ein Knoten; Rangierbahnhöfe nach Namen
@@ -235,8 +235,17 @@ python -m nge_fahrplan gueter --pub publikation.json.gz --gz gueterzuege.json \
   Ansicht «Güterverkehr»). Filter-Vorlagen in der Datei: «regelmässig (ohne *)», «nur <Achse>».
 - **Zwei Dateien je Tag:** `gueter_<J>_<Tag>.json` nur Systemtrassen (Lage in ≥ 2 Stunden), `…_alle.json` mit
   allen Lagen (auf den Hauptachsen sehr dicht: jeder Zug eine eigene Lage).
-- **Layout** geografisch (`--upk`, Standard 100); in NGE verschobene Knoten mit `positions` sichern und mit
-  `--positions` wiederverwenden.
-- **Abgleich Handskizze** (`--skizze`): je Abschnitt der Skizze die Fahrten der Publikation (Di–Fr), wie viele die
-  Minute ±3′ und die Fahrzeit treffen, und die häufigsten Lagen → `gueter_<J>_abgleich_skizze.md/.json`.
-  `examples/gueter_west_skizze.json` ist die Lesart der Handskizze Güter West vom 13.11.2026.
+- **Ausdünnen:** reine Durchgangsknoten an den Achsen fallen weg (kein Rangierbahnhof, kein fester Knoten, ≥ 90 %
+  der Fahrten über genau zwei Nachbarn, ≤ 10 % beginnen/enden dort; Halte zählen als `numberOfStops`). 2026:
+  239 → 169 Knoten, Di–Fr 3633 → 2456 Abschnitte. Kurzstücke nur zwischen weggelassenen Knoten (~6 % der Läufe,
+  meist Bruchstücke) fallen weg und stehen als `kurzstuecke_weg` in `stand.json`. Ausschalten: `--alle-knoten`.
+- **Layout** nach Schema (`examples/gueter_schema.json`, Standard): Hauptknoten auf einem Raster, Achsen waagrecht
+  bzw. senkrecht (Basel–Olten–Zürich, Jurasüdfuss, Gotthard, Lötschberg, Rhone, Genf). Durchgangsknoten zwischen
+  zwei Rasterknoten als **Perlschnur** (gleich verteilt, bei Versatz mit einer Ecke), übrige Knoten geografisch ans
+  Raster angelehnt. Das Raster gibt nur die Reihenfolge; die Abstände richten sich nach der Knotengrösse (Ports je
+  Seite, grösste Datei), damit sich in NGE nichts überdeckt. Ergebnis zusätzlich als `gueter_<J>_positionen.json`.
+  Eigene Verschiebungen aus NGE mit `positions` sichern und mit `--positions` darüberlegen; geografisch wie bisher
+  mit `--schema keins` (`--upk`, Standard 100).
+- **Abgleich mit einer Skizze** (`--skizze`, Spec mit Minuten): je Abschnitt der Skizze die Fahrten der Publikation
+  (Di–Fr), wie viele die Minute ±3′ und die Fahrzeit treffen, und die häufigsten Lagen → `gueter_<J>_abgleich_skizze.md/.json`.
+  Die Handskizze Güter West ist privat und liegt **nicht** im Repo; der Abgleich läuft nur lokal.

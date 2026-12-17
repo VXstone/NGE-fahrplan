@@ -36,3 +36,8 @@ Aus UEBERGABE.md Abschnitt 5 verschoben (älteste zuerst).
   Güterzüge neu: MGB 9 (Visp–Zermatt 42xx, Oberalp 6831); MOB/BOB/CJ ohne Güterzüge. MGB «A 24xx» = Autoverlad
   Furka → L mit `art`. **DB Basel Bad GDB1–3 und CJ 2026: Zugnummern als Kurven, keine Schrift** → nur mit
   Texterkennung (eigener Schritt, falls gewünscht). Ast `grafapla-c-pdf` (einmalig PDFs 2025 geholt) kann weg.
+- 24.11. G gemerged (fahrplan-verstehen PR #12: `build_gleise.py`, `gleise.json`, `gueterabschnitte.csv`, Quelle
+  topo-daten, ODbL). PR #11 (`gz_list` Achse «MGB») gemerged, `daten.yml` gelaufen. Güterzug-Tabelle: 9 MGB-Zeilen
+  von Hand an der Sortierstelle eingefügt (Zeilen 64–71, 151), statt neu importiert → 2188 Fahrten (Mo 1196, Di–Fr
+  1463–1492, Sa 680, So 412) = Release. Muster-Liste nachgezogen (Mo–Fr 675, täglich 170, Mo–Sa 69), Legende «Nicht
+  enthalten» angepasst. Achse «MGB» hat keine Zeile in der Alpenachsen-Tabelle der Übersicht.
