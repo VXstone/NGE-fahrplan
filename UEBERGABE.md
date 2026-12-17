@@ -252,5 +252,6 @@ die Güterzug-Tabelle neu (Links oben).
   Publikation 2027: R/G/L 12 429/2 210/2 406 (2026: 12 826/2 463/2 413); 222/223 enthalten jetzt G (Achsen «Simplon»,
   «Lötschberg / Simplon»). Tabelle 2027: 1922 Zeilen (Mo 1055, Di 1311, Sa 594, So 374), Gotthard 265 → 194 (nicht geprüft),
   Übersicht +2 Achsenzeilen, Legende/Titel 2027. Fund Daniel: Durchbindung nur nach Nummer hängte PE 64 (Centovalli) an
-  EC 64 → fahrplan-verstehen PR #29 (gleiche Spurweite nötig). LBT: HRDF 2027 alle IC/EC/EXT durch den Basistunnel,
-  Bergstrecke nur RE 4256 ff., IC 645 (~60 Tage), Autoverlad, 3 G – keine Fehlzuordnung gefunden (Rückfrage offen).
+  EC 64 → fahrplan-verstehen PR #29 (gleiche Spurweite nötig). Fund Daniel: Strecke Brig–Kandersteg–Frutigen zeigte EC/IC
+  durch den LBT (Daten richtig, Seite: Visp 2 km von Lalden, Tunnelpunkt 2 km von Goppenstein → 3-km-Umweg griff nicht) →
+  PR #30: anderer virtueller HRDF-Punkt als die Strecke (Basistunnel/Bergstrecke, Gotthard) = Umweg.
