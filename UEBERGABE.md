@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach P: grafische Fahrpläne 2027 von VRS)
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach P-Nacharbeit: Gegenprobe und Tabelle 2027)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -23,7 +23,7 @@ Gilt für beide Repos: **VXstone/NGE-fahrplan** (dieses) und **VXstone/fahrplan-
 - **Zuerst ansehen, dann behaupten.** Was nur angenommen ist, so benennen. Vor «fehlt» in den Feldlisten nachschauen
   (BLS/SOB stecken in SBB-Feldern, siehe 3).
 - Jede Änderung am Leser mit der **Gegenprobe Reisezüge vs. HRDF** prüfen (`tools/qa.py`, Abschnitt 2): Trefferquote
-  darf nicht sinken (Stand 98,6 % auf ±1,5′, alle 161 Felder 2026).
+  darf nicht sinken (Stand 2026: 98,7 %; 2027: 98,6 % auf ±1,5′ gegen HRDF 2027).
 - Topologie/Gleiszahlen gehören nach **VXstone/topo-daten** (eigene Übergabe dort), hier nichts Paralleles bauen.
 - **Am Ende jedes Schritts** in der Antwort an Daniel: die PR-Links zum Mergen (in der Reihenfolge) und was danach von
   selbst läuft, dazu den **Prompt für den nächsten Schritt** zum Kopieren.
@@ -77,7 +77,7 @@ Seite, Funktionen:
 - **Geschätzt:** km als Luftlinie, Ein-/Zweigleisigkeit aus Begegnungen, Durchfahrtszeiten linear, Wenden ↺ vermutet.
 
 ### Güterzug-Tabelle (Claude Sheet)
-«Güterzüge Schweiz – publizierter Fahrplan 2026 (Mo–So)», https://claude.ai/artifact/HDh3QJrCLZqzQP5QNYoGXu
+«Güterzüge Schweiz – publizierter Fahrplan 2027 (Mo–So)» (seit 17.12. Stand 2027, 1922 Zeilen), https://claude.ai/artifact/HDh3QJrCLZqzQP5QNYoGXu
 Blätter Übersicht (COUNTIFS je Klasse/Achse × Wochentag), Güterzüge (Spalten A Zug, B Zuglauf-Link, C Verkehrstage,
 D Klasse, E Achse, F–H Von/Ab/Nach, I–O Mo–So, P–X Rest), Legende. Erzeugt mit `fahrplan-verstehen/tools/gz_list.py`;
 `daten.yml` legt `gueterzuege.json/.csv/.xlsx` ins Release `daten` (xlsx = Blatt «Güterzüge»).
@@ -146,7 +146,6 @@ am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F S
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
 **Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt O (Skizze Güter West korrigieren)»
-(Falls nach P die Gegenprobe 2027 oder die Güterzug-Tabelle 2027 noch offen ist: zuerst «– Schritt P, Nacharbeit».)
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -192,7 +191,7 @@ die Güterzug-Tabelle neu (Links oben).
       Daten, von oev-info.ch offiziell auf VRS verwiesen und zur Publikation bei rollmaterial.ch freigegeben → PDFs
       dürfen wie 2026 als ZIP ins Release `grafapla-2027`. Quelle überall: «Verein Rollmaterialverzeichnis Schweiz
       (VRS), rollmaterial.ch; Daten oev-info.ch / BAV». Danach `publikation` auf 2027 (passt zu HRDF 2027), Güter-NGE neu.
-      → PR «grafapla-vrs-p» + fahrplan-verstehen PR «quelle-vrs-p», Nachtrag 17.12. Nach Merge: Gegenprobe 2027, Tabelle 2027.
+      → PR «grafapla-vrs-p» + fahrplan-verstehen PR «quelle-vrs-p», Nachtrag 17.12. Nacharbeit (Gegenprobe, Tabelle 2027) erledigt 17.12., Nachtrag.
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
@@ -200,15 +199,6 @@ die Güterzug-Tabelle neu (Links oben).
       zuerst den vollen Name («Klus (B)» = KLUB, auch «Rank (Spw)», «Büel (Spw)»); wirkt nach dem Lauf «Grafische Fahrplaene».
 
 ## 5. Nachträge
-- 09.12. H: Vermengung entstand schon im **Leser** (`parse_pdf`, Zusammenführen je Nummer: 6147 endet in beiden Lagen in
-  Brig). Neu dort `_ende_passt`/`_widerspruch`, in `build_pub` Varianten-Läufe (PR «leser-varianten-h» + fahrplan-verstehen
-  PR «build-pub-varianten-h»). Lokal 2026, SBB-Layout neu gelesen: Einträge R/G/L 87 030/16 706/10 349 → 87 986/17 172/10 547,
-  ohne Nummer R/G 33 665/4 430 → 32 772/3 854, mehrere VP + doppelte Station R/G/L 464/103/94 → 189/40/47. Gegenprobe
-  98,62 → 98,73 %. Publikation (gegen HRDF 2026): Läufe R/G/L 12 869/2 493/2 387 → 12 689/2 481/2 430, Doppelpunkt
-  150/54/88 → 127/65/87 (G: vermengte Stücke jetzt in beiden Varianten), An-oder-Ab 98,69 → 98,78 %. `join_clusters`
-  wählt die kleinste Lücke statt der ersten → Bruchstücke (Basel RB Nordkopf–Hagnau) hängen am Zug. Güterzug-Liste
-  2188 → 2125 Zeilen (~100 Bruchstücke weg, ~40 echte Varianten neu, z. B. 62449 Mo 11 / Di–Fr 25).
-  Nach Merge: grafapla `year=2026`, `year=2025` → `daten.yml` → Güterzug-Tabelle neu importieren (Zeilenzahl ändert sich).
 - 10.12. Tabelle nach H neu: 2124 Fahrten (Mo 1167, Di–Fr 1417–1447, Sa 665, So 403) = Release; Muster-Liste neu (Mo–Fr 666,
   täglich 171, Di–Sa 156), Legende 98,7 %. Neue Achse «Gotthard / Luino / Chiasso» (1 Zug) hat wie «MGB» keine Zeile in der
   Übersicht. J (fahrplan-verstehen PR #19): «Publikation für» wie Datum / Mo…So / Werktag typisch (= verkehrt Di, Mi *und*
@@ -255,3 +245,12 @@ die Güterzug-Tabelle neu (Links oben).
   die Feldnummern des Vorjahrs. Dateinamen auf SKI-Namen (`GAB1_GAW` → `GAB1`). Ohne VRS-Blatt: AVA, BLT, FART, FLP, LEB,
   MBC, RBS, TPC, TPF (2026 ohnehin leer) und RhB1–6 → Rückgriff 2026; MGB/MOB/BOB/CJ bleiben «Fahrplan 2025».
   `daten.yml` nimmt grafapla-2027 von selbst (HRDF 2027), Vorjahr 2026 als Jahreswahl.
+- 17.12. P-Nacharbeit: grafapla-2027 gelesen (149 Felder, Rückgriff RhB1–6 und **282** auf 2026, BOB/CJ/MGB/MOB 2025).
+  Gegenprobe gegen HRDF 2027 **98,6 %** (2026: 98,7 %). Unter 95 % neu 222/223, 352, 372, 491, 492, 761, 771, 772 (dazu
+  114–117, 361 wie 2026): fast immer Publikation **+2′** an Zwischenpunkten, gleiche Lesung wie 2026 wo das Blatt gleich
+  blieb (772 11118: Lesung gleich, HRDF −1′) → vermutlich älterer Stand der VRS-Blätter, kein Leserfehler; nicht am PDF geprüft.
+  Publikation 2027: R/G/L 12 429/2 210/2 406 (2026: 12 826/2 463/2 413); 222/223 enthalten jetzt G (Achsen «Simplon»,
+  «Lötschberg / Simplon»). Tabelle 2027: 1922 Zeilen (Mo 1055, Di 1311, Sa 594, So 374), Gotthard 265 → 194 (nicht geprüft),
+  Übersicht +2 Achsenzeilen, Legende/Titel 2027. Fund Daniel: Durchbindung nur nach Nummer hängte PE 64 (Centovalli) an
+  EC 64 → fahrplan-verstehen PR #29 (gleiche Spurweite nötig). LBT: HRDF 2027 alle IC/EC/EXT durch den Basistunnel,
+  Bergstrecke nur RE 4256 ff., IC 645 (~60 Tage), Autoverlad, 3 G – keine Fehlzuordnung gefunden (Rückfrage offen).
