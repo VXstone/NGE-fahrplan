@@ -182,6 +182,9 @@ die Güterzug-Tabelle neu (Links oben).
       (Jura RB–DMT–MOU–BI–SCB und Vallorbe ohne G 2026, LT→DAIL 15′ vs 7–10′, «ROM», NE↔YV 53–56′ vs 38–41′,
       KZ–LY nur 1–3 Züge) und erweitern (Lötschberg, Genf, Bern–Thun; Kandidaten = häufigste Lagen in
       `gueter_<J>_Di-Fr_linien.json`). Danach Abgleich neu (läuft mit «Daten und Seite»).
+      Entschieden 17.12.: Jura/Vallorbe **als Reserve behalten** (eigene Zeitkategorie, nicht abgleichen). Keine
+      Neuzeichnung: Ergänzungen im Stil der Skizze (G/GEX, Einrichtung, 60′/120′). Die Skizze kommt nicht auf die
+      Seite fahrplan-verstehen (nur Abgleich im Release). Offen bei Daniel: Fahrzeiten, «ROM», Kerzers–Lyss.
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
