@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach O: Skizze Güter West, Abgleich neu)
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach Q: Bergstrecken im Güter-NGE)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -138,14 +138,14 @@ Zugzahlen (data.sbb.ch) → Mengenabgleich (NNP-Vergleich, `abgleich_nnp_zugzahl
 - Die Original-PDF-ZIPs liegen noch in den öffentlichen Releases grafapla-2026/-2025; löschen kann nur Daniel.
 
 ## 4. Offene Schritte
-**Reihenfolge:** B → D → E → F → C → G → … → K → N → O → P (alle erledigt). Ein Chat je Schritt, nacheinander (gleicher Code).
+**Reihenfolge:** B → D → E → F → C → G → … → K → N → O → P → Q (alle erledigt). Ein Chat je Schritt, nacheinander (gleicher Code).
 Einstieg (Daniel kopiert): «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt X» = Freigabe für Branch + PR,
 Workflows anstossen, Güterzug-Tabelle schreiben. Am Ende: Schritt abhaken, Nachtrag in 5, PR für die Übergabe.
 Begründung: B zuerst (klein, macht die Tabelle reproduzierbar, Grundlage für alles Weitere); D bringt beim Güterverkehr
 am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F Schönheitsfehler; C grösserer Aufwand
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
-**Nächster Einstieg:** kein Schritt mehr geplant (A–P erledigt). Neue Schritte hier anfügen, Einstieg wie oben.
+**Nächster Einstieg:** kein Schritt mehr geplant (A–Q erledigt). Neue Schritte hier anfügen, Einstieg wie oben.
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -193,6 +193,14 @@ die Güterzug-Tabelle neu (Links oben).
       dürfen wie 2026 als ZIP ins Release `grafapla-2027`. Quelle überall: «Verein Rollmaterialverzeichnis Schweiz
       (VRS), rollmaterial.ch; Daten oev-info.ch / BAV». Danach `publikation` auf 2027 (passt zu HRDF 2027), Güter-NGE neu.
       → PR «grafapla-vrs-p» + fahrplan-verstehen PR «quelle-vrs-p», Nachtrag 17.12. Nacharbeit (Gegenprobe, Tabelle 2027) erledigt 17.12., Nachtrag.
+- [x] **Q** Güter-NGE (`nge_fahrplan/gueter.py`, `Knoten`): Lötschberg-Bergstrecke vom Basistunnel trennen. Heute fasst
+      der 3-km-Knoten «Visp» auch Lalden (Bergstrecke) zusammen, Züge Brig–Lalden–Goppenstein–Kandersteg erscheinen als
+      «über Visp» (Nachtrag 17.12. O: Richtung Nord Di–Fr etwa die Hälfte über die Bergstrecke). Vorgehen: zuerst
+      ansehen, welche Betriebspunkte heute in VI/BR/FR landen; Goppenstein und Kandersteg als feste Knoten, Lalden nicht
+      zu Visp (Zuordnung nach Strecke, nicht nur Umkreis; gleiches Muster prüfen bei Gotthard Basistunnel/Bergstrecke,
+      Ceneri). Dann Systemtrassen Lötschberg je Weg zählen, Layout (`examples/gueter_schema.json`) um die Bergstrecke
+      ergänzen, Tests, im echten NGE laden (`tools/check_in_nge.sh`). Reisezüge/Seite nicht betroffen.
+      → PR «gueter-q», Nachtrag 17.12.
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
@@ -200,14 +208,6 @@ die Güterzug-Tabelle neu (Links oben).
       zuerst den vollen Name («Klus (B)» = KLUB, auch «Rank (Spw)», «Büel (Spw)»); wirkt nach dem Lauf «Grafische Fahrplaene».
 
 ## 5. Nachträge
-- 10.12. L (fahrplan-verstehen PR #20): CSV zählt alle VP zusammen → Seite rechnet dieselben Abschnitte aus der Publikation
-  (Gegenprobe alle G/alle VP: 2098/2098 gleich wie `gueterabschnitte.csv`). Je Tag zählen **Zugnummern**, nicht Teilstücke:
-  H-Varianten tragen gemeinsame Stücke doppelt (41014 Bellinzona). Alle Achsen Mo 1103, Di 1391, Sa 597, So 344 Nummern
-  (Tabelle Zeilen 1167/1447/665/403). Achse je Nummer aus `gueterzuege.json` (Pages), Gruppen Gotthard > Lötschberg >
-  Simplon > Luino/Chiasso > Vereina > MGB > RhB > ohne Alpenachse. Bildfahrplan: Abschnitt auf dem Laufweg verlängert
-  (≥ ½ der Züge gleich weiter, ≤ 30 km je Seite) als feste Strecke. **Fund:** RhB «Klus» → Klus SO (Klus–Seewis-Pardisla 151 km
-  Luftlinie, 5207/5305/5307) → Schritt M. Lange Luftlinien sind sonst echt (60001/60005 Lausanne-Triage–RBL ohne Zwischenpunkte,
-  Basistunnel). Nach Merge: nichts starten (Push auf main baut die Seite).
 - 10.12. abends, Fund Daniel in der Ansicht L (61095 nach Brig wieder Lausanne, Klus, 42014 Basel springt, 67608
   Huttwil→Rothrist, Webmuster Pratteln→Brugg/Hendschiken). Drei Ursachen, siehe Fallstricke: Halte-Striche an Stückenden
   (1125 gekürzt), verschränkte Lagen (721 Punkte weg, 19 Läufe belassen), Lücken (834 gefüllt, 7325 ergänzte G-Punkte;
@@ -256,3 +256,10 @@ die Güterzug-Tabelle neu (Links oben).
   Spec: `punkte` (eigene Kürzel) und `"reserve": true`. **Fund:** Lötschberg Richtung Nord fährt Di–Fr etwa zur Hälfte
   über die Bergstrecke (Brig–Goppenstein–Kandersteg); der Knoten «Visp» (3 km, schliesst Lalden ein) verwischt das in
   den Güter-NGE-Linien. Skizze, Ergänzungen und Abgleich liegen nur im Projekt «NGE Files», nicht im Repo.
+- 17.12. Q (PR «gueter-q»): feste Knoten Goppenstein, Kandersteg, Göschenen, Airolo, Rivera-Bironico; an
+  `PORTALKNOTEN` (Visp, Brig, Frutigen, Erstfeld, Biasca, Bellinzona, Giubiasco Ovest, Lugano) kommt ein Punkt im 3-km-Umkreis
+  nur dazu, wenn ein Lauf ihn im Umkreis mit dem Knoten verbindet oder sein Name so beginnt (Visp MGB-bvz). Regel überall
+  angewandt kostete 12–15 Züge je Datei (dichte Gebiete) → nur an Portalen. 2027: kein Zug verloren (Di–Fr 1239 → 1240
+  Nummern), Knoten 175 → 183 (+AI, GO, GOE, KA, RIB, St. German, Gamsensand, Giustizia). Di–Fr in Linien: Lötschberg
+  Basistunnel via Visp 155 / via St. German 31 / Bergstrecke 52 Fahrten, Gotthard 220 / 17, Ceneri-Bergstrecke 15.
+  Schema-Raster: Bergstrecken als Bogen neben dem Tunnel. Lädt im echten NGE (Di–Fr 161 Knoten). Wirkt mit «Daten und Seite».
