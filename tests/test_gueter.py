@@ -131,6 +131,18 @@ class Gueter(unittest.TestCase):
         self.assertTrue(ab["zeilen"])
         self.assertTrue((out / "gueter_2026_abgleich_skizze.md").read_text().startswith("# Abgleich"))
 
+    def test_abgleich_punkte_reserve(self):
+        """Abgleich auf Betriebspunkte genau: eigene Kürzel (punkte), «belegt», Reserve-Linien nicht abgeglichen."""
+        pub = gueter.Publikation(json.load(gzip.open(self.pub, "rt", encoding="utf-8")))
+        spec = {"punkte": {"OLT": "Olten"}, "trainruns": [
+            {"name": "G passt", "stops": [{"at": "RB", "dep": 10}, {"at": "OLT", "arr": 40}]},
+            {"name": "G falsch", "stops": [{"at": "RB", "dep": 40}, {"at": "OLT", "arr": 90}]},
+            {"name": "G Reserve", "reserve": True, "stops": [{"at": "RB", "dep": 10}, {"at": "OLT", "arr": 40}]}]}
+        ab = gueter.abgleich(spec, pub)
+        erg = [z["ergebnis"] for z in ab["zeilen"]]
+        self.assertEqual(erg, ["belegt", "andere Fahrzeit", "Reserve"])
+        self.assertGreater(ab["zeilen"][0]["passend"], 0)
+
     def test_ausduennen(self):
         """Reiner Durchgangsknoten fällt weg, wenn er nicht geschützt ist; Halte/Zeiten bleiben."""
         pub = gueter.Publikation(json.load(gzip.open(self.pub, "rt", encoding="utf-8")))
