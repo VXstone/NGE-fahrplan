@@ -222,7 +222,10 @@ python -m nge_fahrplan gueter --pub publikation.json.gz --gz gueterzuege.json \
 
 - **Knoten:** Betriebspunkte im Umkreis von 3 km (`--radius`) werden ein Knoten; Rangierbahnhöfe nach Namen
   (Basel RB, RBL, Lausanne-Triage, Chiasso Smistamento, Biel). Feste Knoten sind die Hauptknoten der Güterzug-Liste
-  und der Handskizze, dazu Verzweigungen (≥ 3 Richtungen mit Güterverkehr) und häufige Start-/Zielpunkte.
+  und der Handskizze, die Bergstrecken neben den Basistunneln (Goppenstein, Kandersteg, Göschenen, Airolo,
+  Rivera-Bironico), dazu Verzweigungen (≥ 3 Richtungen mit Güterverkehr) und häufige Start-/Zielpunkte. An
+  Basistunnel-Portalen (Visp, Brig, Frutigen, Erstfeld, Biasca …) gehört ein Punkt im Umkreis nur dazu, wenn ein Lauf
+  ihn innerhalb des Umkreises mit dem Knoten verbindet (Lalden liegt 2 km von Visp, aber auf der Bergstrecke).
   Die Zeit eines Knotens ist die am Punkt, der ihm am nächsten liegt; Halte dazwischen zählen als `numberOfStops`.
 - **Systemtrassen:** Güterzüge fahren kaum mit derselben Minute über den ganzen Lauf, wohl aber abschnittsweise.
   Je Abschnitt bilden Fahrten mit Abfahrt ±2′ und Fahrzeit ±3′ eine Lage (über alle Stunden); Lagen werden zu

@@ -68,3 +68,11 @@ Aus UEBERGABE.md Abschnitt 5 verschoben (älteste zuerst).
   gilt das Datum. Basel–Olten Fr: 594 Fahrten, davon 339 zeitweise (Anteil R/G nicht ausgezählt).
   Tabelle Spalte B schon auf `&wtag=MATCH("x",I:O,0)` umgestellt (wirkt nach dem Merge). Nach Merge: nichts weiter starten
   (Push auf main baut die Seite).
+- 10.12. L (fahrplan-verstehen PR #20): CSV zählt alle VP zusammen → Seite rechnet dieselben Abschnitte aus der Publikation
+  (Gegenprobe alle G/alle VP: 2098/2098 gleich wie `gueterabschnitte.csv`). Je Tag zählen **Zugnummern**, nicht Teilstücke:
+  H-Varianten tragen gemeinsame Stücke doppelt (41014 Bellinzona). Alle Achsen Mo 1103, Di 1391, Sa 597, So 344 Nummern
+  (Tabelle Zeilen 1167/1447/665/403). Achse je Nummer aus `gueterzuege.json` (Pages), Gruppen Gotthard > Lötschberg >
+  Simplon > Luino/Chiasso > Vereina > MGB > RhB > ohne Alpenachse. Bildfahrplan: Abschnitt auf dem Laufweg verlängert
+  (≥ ½ der Züge gleich weiter, ≤ 30 km je Seite) als feste Strecke. **Fund:** RhB «Klus» → Klus SO (Klus–Seewis-Pardisla 151 km
+  Luftlinie, 5207/5305/5307) → Schritt M. Lange Luftlinien sind sonst echt (60001/60005 Lausanne-Triage–RBL ohne Zwischenpunkte,
+  Basistunnel). Nach Merge: nichts starten (Push auf main baut die Seite).

@@ -14,9 +14,11 @@ Regeln
     Datei Di–Fr: ein Zug gehört dazu, wenn er an einem dieser Tage fährt; regelmässig nur, wenn an allen vier
     ohne «*», sonst zeitweise. Zeitweise Züge bekommen die Zeitkategorie «zeitweise» und eigene Linien.
   - Knoten: Betriebspunkte werden zusammengefasst – Rangierbahnhöfe nach Namen (Basel RB, RBL, Lausanne-Triage,
-    Chiasso Smistamento …), feste Knoten (Hauptknoten der Güterzug-Liste und der Handskizze Güter West),
+    Chiasso Smistamento …), feste Knoten (Hauptknoten der Güterzug-Liste, Knoten der Handskizze Güter West,
+    Bergstrecken neben Basistunneln),
     dazu jeder Punkt, an dem viele Güterzüge beginnen/enden oder sich der Güterverkehr in ≥ 3 Richtungen
-    verzweigt; alles im Umkreis ``radius`` km gehört zum nächsten Knoten. Dazwischen liegende Punkte fallen weg,
+    verzweigt; alles im Umkreis ``radius`` km gehört zum nächsten Knoten (an Basistunnel-Portalen nur, wenn ein Lauf
+    den Punkt innerhalb des Umkreises mit dem Knoten verbindet: Lalden ≠ Visp). Dazwischen liegende Punkte fallen weg,
     Halte dort zählen als ``numberOfStops``.
   - Systemtrassen (``trassen``): je Abschnitt Lagen (Abfahrt ±2′, Fahrzeit ±3′, über alle Stunden), verkettet
     wo die meisten Züge weiterfahren. Takt aus den Stunden (0–23 Uhr): ≥ 16 → 60′, ≥ 8 nur gerade/ungerade →
@@ -80,7 +82,13 @@ FESTE_KNOTEN = [
     "Neuchâtel", "Yverdon-les-Bains", "Daillens", "Lausanne", "Vallorbe", "Genève-La-Praille", "Fribourg/Freiburg",
     "Delémont", "Rothrist", "Moutier", "Sonceboz-Sombeval", "Chavornay", "Cornaux NE", "Härkingen Post", "Kerzers",
     "Aarberg", "Lyss", "Puidoux", "Palézieux", "Romont FR", "Zofingen", "Burgdorf",
+    # Bergstrecken neben Basistunneln (Schritt Q): eigene Knoten, sonst fallen sie mit dem Tunnel zusammen
+    "Goppenstein", "Kandersteg", "Göschenen", "Airolo", "Rivera-Bironico",
 ]
+# Knoten an Basistunnel-Portalen: Punkte im Umkreis gehören nur dazu, wenn ein Lauf sie innerhalb des Umkreises mit
+# dem Knoten verbindet oder ihr Name mit dem des Knotens beginnt (Visp MGB-bvz, Lugano Vedeggio). Schritt Q:
+# Lalden/Eggerberg liegen 2 km von Visp, aber auf der Bergstrecke
+PORTALKNOTEN = {"Visp", "Brig", "Frutigen", "Erstfeld", "Biasca", "Giubiasco Ovest", "Lugano", "Bellinzona"}
 
 
 # Knotenkürzel einer Skizze (--skizze, privat) -> Betriebspunkt der Publikation
@@ -220,6 +228,7 @@ class Knoten:
             tot = sum(c.values())
             return sum(1 for n in c.values() if n >= max(4, 0.08 * tot))
 
+        self._nbp = {i: set(c) for i, c in nb.items()}   # Betriebspunkt -> Nachbarn in den Läufen
         self.knoten: dict[str, dict] = {}     # kürzel -> {name, pts:set, latlon, rep}
         self._abst: dict[int, float] = {}
         self.zu: dict[int, str] = {}          # Betriebspunkt -> Kürzel
@@ -303,15 +312,35 @@ class Knoten:
         self._abst.clear()
         self.ausgeduennt = sorted(weg)
 
+    def _verbunden(self, i, k, radius) -> bool:
+        """Ist Betriebspunkt i über Läufe mit Knoten k verbunden, ohne den Umkreis zu verlassen? (Schritt Q:
+        Lalden liegt 2 km von Visp, aber auf der Bergstrecke – kein Zug fährt von Lalden direkt nach Visp.)"""
+        ll, pts = self.knoten[k]["latlon"], self.knoten[k]["pts"]
+        seen, todo = {i}, [i]
+        while todo:
+            v = todo.pop()
+            for n in self._nbp.get(v, ()):
+                if n in pts:
+                    return True
+                if n not in seen and (self.zu.get(n) in (None, k)) and km(self.pub.pos(n), ll) <= radius:
+                    seen.add(n)
+                    todo.append(n)
+        return False
+
     def _zuordnen(self, durch, radius):
         kpos = [(k, v["latlon"]) for k, v in self.knoten.items()]
         for i in durch:
             if i in self.zu:
                 continue
-            k, d = min(((k, km(self.pub.pos(i), ll)) for k, ll in kpos), key=lambda x: x[1])
-            if d <= radius:
-                self.zu[i] = k
-                self.knoten[k]["pts"].add(i)
+            for k, d in sorted(((k, km(self.pub.pos(i), ll)) for k, ll in kpos), key=lambda x: x[1]):
+                if d > radius:
+                    break
+                kn_name = self.knoten[k]["name"]
+                if (kn_name not in PORTALKNOTEN or self.pub.st[i][1].startswith(kn_name)
+                        or self._verbunden(i, k, radius)):
+                    self.zu[i] = k
+                    self.knoten[k]["pts"].add(i)
+                    break
 
     def _neu(self, ab, kname, mem, durch):
         st = self.pub.st
