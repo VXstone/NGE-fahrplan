@@ -185,9 +185,10 @@ die Güterzug-Tabelle neu (Links oben).
       Feldnummern wie SKI). Ohne PDF: AVA, BLT, BOB, BRB, CJ, MBC, MGB, MOB, RBS, RhB, TPF, TRAVYS, TRN u. a. → dort
       Rückgriff 2026 (wie I). Fehler der Seite: Zeile 661 zeigt auf `2027_G561.pdf`. Erst prüfen, ob die PDFs dem
       SKI-Layout entsprechen (Leser unverändert?), dann `grafapla.py` um Quelle VRS ergänzen (nur im Workflow, Sitzung
-      erreicht rollmaterial.ch nicht), einmal holen, nicht bei jedem Lauf. Quelle vermerken «SKI, via VRS
-      rollmaterial.ch», Lizenz ungeklärt. **PDFs nicht öffentlich** ablegen (Actions-Cache statt Release), nur
-      abgeleitete Daten. Danach `publikation` auf 2027 (passt dann zu HRDF 2027), Güter-NGE neu.
+      erreicht rollmaterial.ch nicht), einmal holen, nicht bei jedem Lauf. **Entscheid Daniel 17.12.:** öffentliche
+      Daten, von oev-info.ch offiziell auf VRS verwiesen und zur Publikation bei rollmaterial.ch freigegeben → PDFs
+      dürfen wie 2026 als ZIP ins Release `grafapla-2027`. Quelle überall: «Verein Rollmaterialverzeichnis Schweiz
+      (VRS), rollmaterial.ch; Daten oev-info.ch / BAV». Danach `publikation` auf 2027 (passt zu HRDF 2027), Güter-NGE neu.
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
