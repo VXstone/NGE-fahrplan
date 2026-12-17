@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach P-Nacharbeit: Gegenprobe und Tabelle 2027)
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach O: Skizze Güter West, Abgleich neu)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -138,14 +138,14 @@ Zugzahlen (data.sbb.ch) → Mengenabgleich (NNP-Vergleich, `abgleich_nnp_zugzahl
 - Die Original-PDF-ZIPs liegen noch in den öffentlichen Releases grafapla-2026/-2025; löschen kann nur Daniel.
 
 ## 4. Offene Schritte
-**Reihenfolge:** B → D → E → F → C → G → … → K → N → O → P. Ein Chat je Schritt, nacheinander (gleicher Code).
+**Reihenfolge:** B → D → E → F → C → G → … → K → N → O → P (alle erledigt). Ein Chat je Schritt, nacheinander (gleicher Code).
 Einstieg (Daniel kopiert): «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt X» = Freigabe für Branch + PR,
 Workflows anstossen, Güterzug-Tabelle schreiben. Am Ende: Schritt abhaken, Nachtrag in 5, PR für die Übergabe.
 Begründung: B zuerst (klein, macht die Tabelle reproduzierbar, Grundlage für alles Weitere); D bringt beim Güterverkehr
 am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F Schönheitsfehler; C grösserer Aufwand
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
-**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt O (Skizze Güter West korrigieren)»
+**Nächster Einstieg:** kein Schritt mehr geplant (A–P erledigt). Neue Schritte hier anfügen, Einstieg wie oben.
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -180,8 +180,9 @@ die Güterzug-Tabelle neu (Links oben).
 - [x] **N** NGE Güter lesbar machen: Schema-Layout `examples/gueter_schema.json` (Raster der Hauptknoten, statt
       fester Pixel-`positions`, damit neue Knoten mitkommen), Perlschnur, Abstände nach Knotengrösse, Ausdünnen.
       → PR «gueter-nge-n», Nachtrag 16.12. Befunde des Abgleichs an Daniel gestellt (Fragen im Chat 16.12.).
-- [ ] **O** Skizze Güter West (privat, **nicht ins Repo**, nur lokal mit `--skizze`): nach Daniels Antworten
+- [x] **O** Skizze Güter West (privat, **nicht ins Repo**, nur lokal mit `--skizze`): nach Daniels Antworten
       korrigieren und erweitern (Lötschberg, Genf, Bern–Thun). Entscheide und offene Fragen stehen im Chat, nicht hier.
+      → Skizze und Abgleich nur im Claude-Projekt «NGE Files»; hier nur der allgemeine Abgleich (PR «gueter-skizze-o»), Nachtrag 17.12.
 - [x] **P** Grafische Fahrpläne **2027** von VRS (Hinweis Daniel 17.12.): `https://www.rollmaterial.ch/download/grafik.php?jahr=2027`,
       PDFs `https://www.rollmaterial.ch/grafik/2027_G<feld>.pdf` (141 Felder: SBB/BLS 101–791, AB, ASM, SZU; gleiche
       Feldnummern wie SKI). Ohne PDF: AVA, BLT, BOB, BRB, CJ, MBC, MGB, MOB, RBS, RhB, TPF, TRAVYS, TRN u. a. → dort
@@ -199,13 +200,6 @@ die Güterzug-Tabelle neu (Links oben).
       zuerst den vollen Name («Klus (B)» = KLUB, auch «Rank (Spw)», «Büel (Spw)»); wirkt nach dem Lauf «Grafische Fahrplaene».
 
 ## 5. Nachträge
-- 10.12. Tabelle nach H neu: 2124 Fahrten (Mo 1167, Di–Fr 1417–1447, Sa 665, So 403) = Release; Muster-Liste neu (Mo–Fr 666,
-  täglich 171, Di–Sa 156), Legende 98,7 %. Neue Achse «Gotthard / Luino / Chiasso» (1 Zug) hat wie «MGB» keine Zeile in der
-  Übersicht. J (fahrplan-verstehen PR #19): «Publikation für» wie Datum / Mo…So / Werktag typisch (= verkehrt Di, Mi *und*
-  Do); zeitweise = an diesem Tag nur über VP mit «*» → normal / abgesetzt (Standard, blass, Kursbuch «*») / aus. Im Vergleich
-  gilt das Datum. Basel–Olten Fr: 594 Fahrten, davon 339 zeitweise (Anteil R/G nicht ausgezählt).
-  Tabelle Spalte B schon auf `&wtag=MATCH("x",I:O,0)` umgestellt (wirkt nach dem Merge). Nach Merge: nichts weiter starten
-  (Push auf main baut die Seite).
 - 10.12. L (fahrplan-verstehen PR #20): CSV zählt alle VP zusammen → Seite rechnet dieselben Abschnitte aus der Publikation
   (Gegenprobe alle G/alle VP: 2098/2098 gleich wie `gueterabschnitte.csv`). Je Tag zählen **Zugnummern**, nicht Teilstücke:
   H-Varianten tragen gemeinsame Stücke doppelt (41014 Bellinzona). Alle Achsen Mo 1103, Di 1391, Sa 597, So 344 Nummern
@@ -255,3 +249,10 @@ die Güterzug-Tabelle neu (Links oben).
   EC 64 → fahrplan-verstehen PR #29 (gleiche Spurweite nötig). Fund Daniel: Strecke Brig–Kandersteg–Frutigen zeigte EC/IC
   durch den LBT (Daten richtig, Seite: Visp 2 km von Lalden, Tunnelpunkt 2 km von Goppenstein → 3-km-Umweg griff nicht) →
   PR #30: anderer virtueller HRDF-Punkt als die Strecke (Basistunnel/Bergstrecke, Gotthard) = Umweg.
+- 17.12. O (PR «gueter-skizze-o»): `abgleich` misst jetzt **auf Betriebspunkte genau** statt am 3-km-Knoten (Knotenzeit
+  Lausanne-Triage gab LT→Daillens 8–10′, ab Rangierbahnhof sind es im Median 16′). «belegt» ab **einer** passenden Fahrt,
+  denn Systemtrassen müssen nicht stündlich belegt sein; je Abschnitt Fahrten gleicher Fahrzeit mit ihren **Halten
+  unterwegs ≥ 3′** (meist Überholungen, z. B. Colombier, Gorgier-St-Aubin, Onnens-Bonvillars, Luterbach-Attisholz).
+  Spec: `punkte` (eigene Kürzel) und `"reserve": true`. **Fund:** Lötschberg Richtung Nord fährt Di–Fr etwa zur Hälfte
+  über die Bergstrecke (Brig–Goppenstein–Kandersteg); der Knoten «Visp» (3 km, schliesst Lalden ein) verwischt das in
+  den Güter-NGE-Linien. Skizze, Ergänzungen und Abgleich liegen nur im Projekt «NGE Files», nicht im Repo.

@@ -25,7 +25,7 @@ Regeln
   - Zwei Dateien je Tag: ``gueter_<J>_<Tag>.json`` nur Lagen in ≥ 2 Stunden, ``…_alle.json`` alle.
   - Farbe = Achse (Kategorie je Achse, Farben wie die Ansicht «Güterverkehr» der Seite); Labels «Achse» und
     «Status», Filter-Vorlagen «regelmässig (ohne *)» und «nur <Achse>».
-  - ``abgleich``: Handskizze (Spec) gegen die Publikation, je Skizzenabschnitt.
+  - ``abgleich``: Skizze (Spec, privat) gegen die Publikation, je Skizzenabschnitt auf Betriebspunkte genau.
   - Ausdünnen (Schritt N): reine Durchgangsknoten (nicht fest, ≥ 90 % über zwei Nachbarn, wenig Enden) fallen weg.
   - Layout (Schritt N): Hauptknoten aus ``examples/gueter_schema.json`` auf einem Raster (waagrecht/senkrecht),
     Durchgangsknoten als Perlschnur, Abstände nach Knotengrösse (``schema_raster``, ``schema_px``).
@@ -552,77 +552,103 @@ def trassen(pub: Publikation, kn: Knoten, tage: list[int], tol_min: int = 2, tol
 
 
 
-def abgleich(spec: dict, pub: Publikation, kn: Knoten, tage: list[int] = (2, 3, 4, 5), tol: int = 3) -> dict:
-    """Skizze (Spec mit Minuten) gegen die Güterzüge der Publikation, je Skizzenabschnitt A→B.
+def abgleich(spec: dict, pub: Publikation, kn: Knoten | None = None, tage: list[int] = (2, 3, 4, 5),
+             tol: int = 3) -> dict:
+    """Skizze (Spec mit Minuten) gegen die Güterzüge der Publikation, je Skizzenabschnitt A→B (Schritt O).
 
-    Gezählt werden Fahrten (Di–Fr: an mindestens einem Tag, auch zeitweise), die Knoten A und danach B berühren.
-    «passt» = Abfahrt in A ±tol Minuten (mod 60) und Fahrzeit A→B ±max(tol, 15 %) wie in der Skizze.
+    Gemessen auf Betriebspunkte genau (nicht am Knoten): Abfahrt im Betriebspunkt A, Ankunft in B. Die Skizze
+    enthält Systemtrassen, die nicht stündlich belegt sein müssen: «belegt» heisst, mindestens eine Fahrt
+    (Di–Fr, auch zeitweise) hat Abfahrt in A ±tol (mod 60) und Fahrzeit A→B ±max(tol, 15 %).
+    Halte unterwegs ≥ 3′ (meist Überholungen) werden je Abschnitt gezählt. Kürzel → Betriebspunkt aus
+    ``SKIZZE_PUNKTE``, ergänzt/überschrieben durch ``spec["punkte"]``. Linien mit ``"reserve": true`` werden
+    nicht abgeglichen (Ergebnis «Reserve»).
     """
-    def knoten_von(ab):
-        name = SKIZZE_PUNKTE.get(ab)
-        if not name:
-            return None
-        for i, k in kn.zu.items():
-            if pub.st[i][1] == name or (name in ("Basel SBB RB", "Lausanne-Triage") and pub.st[i][1].startswith(name)):
-                return k
-        return None
+    punkte = {**SKIZZE_PUNKTE, **spec.get("punkte", {})}
+    praefix = ("Basel SBB RB", "Lausanne-Triage")
 
-    fahrten = []                      # (knotenfolge, minuten, nr, zeitweise)
+    def idx(ab):
+        name = punkte.get(ab)
+        if not name:
+            return set()
+        return {i for i, s in pub.st.items() if s[1] == name or (name in praefix and s[1].startswith(name))}
+
+    def zeit(p, ab):
+        v = p[2] if ab else p[1]
+        return v if v is not None else (p[1] if ab else p[2])
+
+    laeufe = []                       # (pts, nr, zeitweise)
     for r in pub.runs:
         st = [tag_status(r["vp"], r["zug"], t) for t in tage]
-        if not any(st):
-            continue
-        for f in kn.lauf(r):
-            fahrten.append(([s["at"] for s in f], minuten(f), r["nr"], not all(x == 1 for x in st)))
+        if any(st):
+            laeufe.append((r["pts"], r["nr"], not all(x == 1 for x in st)))
     zeilen = []
     for tr in spec["trainruns"]:
         richtungen = [("hin", tr["stops"])] + ([("zurück", tr["back"])] if tr.get("back") else [])
         for ri, stops in richtungen:
             for a, b in zip(stops, stops[1:]):
-                ka, kb = knoten_von(a["at"]), knoten_von(b["at"])
+                A, B = idx(a["at"]), idx(b["at"])
                 dep = a.get("dep", a.get("arr"))
                 fz = b.get("arr", b.get("dep")) - dep
                 z = dict(linie=tr["name"], richtung=ri, von=a["at"], nach=b["at"], skizze_ab=dep % 60,
                          skizze_fz=fz, takt=tr.get("frequency"), kategorie=tr.get("category"))
-                if not ka or not kb or ka == kb:
-                    z.update(ergebnis="kein Güterzug" if not (ka and kb) else "ein Knoten",
-                             fahrten=0, passend=0, stunden=[], lagen=[])
-                    zeilen.append(z)
-                    continue
                 lst = []
-                for seq, mz, nr, zw in fahrten:
-                    if ka in seq and kb in seq[seq.index(ka) + 1:]:
-                        i, j = seq.index(ka), seq.index(kb, seq.index(ka) + 1)
-                        lst.append((mz[i][1], mz[j][0] - mz[i][1], nr, zw))
+                if A and B:
+                    for pts, nr, zw in laeufe:
+                        ia = next((k for k, p in enumerate(pts) if p[0] in A), None)
+                        if ia is None:
+                            continue
+                        ib = next((k for k in range(ia + 1, len(pts)) if pts[k][0] in B), None)
+                        if ib is None:
+                            continue
+                        t0, t1 = zeit(pts[ia], True), zeit(pts[ib], False)
+                        if t0 is None or t1 is None:
+                            continue
+                        halte = [pub.st[p[0]][1] for p in pts[ia + 1:ib]
+                                 if p[1] is not None and p[2] is not None and p[2] - p[1] >= 3]
+                        lst.append((round(t0), round(t1 - t0), nr, zw, halte))
                 ok = [x for x in lst if _cdist(x[0], dep) <= tol and abs(x[1] - fz) <= max(tol, 0.15 * fz)]
-                lagen = collections.defaultdict(set)
-                for t, d, nr, zw in lst:
-                    lagen[(t % 60, d)].add(t // 60 % 24)
-                top = sorted(lagen.items(), key=lambda kv: -len(kv[1]))[:3]
-                stunden = sorted({x[0] // 60 % 24 for x in ok})
-                soll = 6 if tr.get("frequency") in ("120", "120+") else 12
-                z.update(fahrten=len(lst), passend=len(ok), stunden=stunden,
+                fz_ok = [x for x in lst if abs(x[1] - fz) <= max(tol, 0.15 * fz)]
+                lagen = collections.Counter((x[0] % 60, x[1]) for x in lst)
+                halte = collections.Counter(h for x in fz_ok for h in x[4])
+                if tr.get("reserve"):
+                    erg = "Reserve"
+                elif not (A and B):
+                    erg = "Knoten unbekannt"
+                elif not lst:
+                    erg = "kein Güterzug"
+                elif ok:
+                    erg = "belegt"
+                elif fz_ok:
+                    erg = "andere Minute"
+                else:
+                    erg = "andere Fahrzeit"
+                z.update(fahrten=len(lst), passend=len(ok), stunden=sorted({x[0] // 60 % 24 for x in ok}),
                          zuege=sorted({x[2] for x in ok})[:12], davon_zeitweise=sum(1 for x in ok if x[3]),
-                         lagen=[dict(ab=m, fz=d, stunden=len(h)) for (m, d), h in top],
-                         ergebnis=("kein Güterzug" if not lst else "trifft" if len(stunden) >= soll / 2
-                                   else "teilweise" if stunden else "andere Lage"))
+                         fahrzeit_median=(sorted(x[1] for x in lst)[len(lst) // 2] if lst else None),
+                         fahrzeit_gleich=len(fz_ok), halte_unterwegs=dict(halte.most_common(3)),
+                         lagen=[dict(ab=m, fz=d, fahrten=n) for (m, d), n in lagen.most_common(3)], ergebnis=erg)
                 zeilen.append(z)
     return dict(tage=list(tage), toleranz_min=tol, zeilen=zeilen,
                 ergebnis=dict(collections.Counter(z["ergebnis"] for z in zeilen)))
 
 
 def abgleich_md(ab: dict, jahr) -> str:
-    L = [f"# Abgleich Handskizze Güter West ↔ Publikation {jahr} (Di–Fr)", "",
-         "Je Abschnitt der Skizze: Güterzug-Fahrten der Publikation zwischen den beiden Knoten (Di–Fr, auch zeitweise), "
-         f"davon passend (Abfahrt ±{ab['toleranz_min']}′, Fahrzeit ±15 %), Stunden mit passender Fahrt, "
-         "und die drei häufigsten Lagen der Publikation (Abfahrt/Fahrzeit, Anzahl Stunden).", "",
+    L = [f"# Abgleich Skizze ↔ Publikation {jahr} (Di–Fr)", "",
+         "Je Abschnitt der Skizze, auf Betriebspunkte genau: Güterzug-Fahrten der Publikation von A nach B (Di–Fr, "
+         f"auch zeitweise), davon passend (Abfahrt ±{ab['toleranz_min']}′, Fahrzeit ±15 %; eine Fahrt genügt, "
+         "Systemtrassen müssen nicht stündlich belegt sein), Fahrten mit gleicher Fahrzeit und deren Halte unterwegs "
+         "(≥ 3′, meist Überholungen), häufigste Lagen (Abfahrt/Fahrzeit, Anzahl Fahrten).", "",
          "Ergebnis: " + ", ".join(f"{k} {v}" for k, v in sorted(ab["ergebnis"].items())), "",
-         "| Linie (Skizze) | Abschnitt | Skizze ab/Fahrzeit | Fahrten | passend | Stunden | Lagen Publikation | Ergebnis |",
-         "|---|---|---|---|---|---|---|---|"]
+         "| Linie (Skizze) | Abschnitt | Skizze ab/Fahrzeit | Fahrten | passend | Stunden | Median | gleiche Fz | Halte unterwegs "
+         "| Lagen Publikation | Ergebnis |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
     for z in ab["zeilen"]:
-        lag = ", ".join(f":{x['ab']:02d}/{x['fz']}′ ({x['stunden']} h)" for x in z["lagen"])
+        lag = ", ".join(f":{x['ab']:02d}/{x['fz']}′ ({x['fahrten']}×)" for x in z["lagen"])
+        ha = ", ".join(f"{k} {v}×" for k, v in z["halte_unterwegs"].items())
+        med = "" if z["fahrzeit_median"] is None else f"{z['fahrzeit_median']}′"
         L.append(f"| {z['linie']} ({z['richtung']}) | {z['von']}→{z['nach']} | :{z['skizze_ab']:02d}/{z['skizze_fz']}′ "
-                 f"| {z['fahrten']} | {z['passend']} | {len(z['stunden'])} | {lag} | {z['ergebnis']} |")
+                 f"| {z['fahrten']} | {z['passend']} | {len(z['stunden'])} | {med} | {z['fahrzeit_gleich']} | {ha} | {lag} "
+                 f"| {z['ergebnis']} |")
     return "\n".join(L) + "\n"
 
 

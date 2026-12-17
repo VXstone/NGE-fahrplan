@@ -61,3 +61,10 @@ Aus UEBERGABE.md Abschnitt 5 verschoben (älteste zuerst).
   wählt die kleinste Lücke statt der ersten → Bruchstücke (Basel RB Nordkopf–Hagnau) hängen am Zug. Güterzug-Liste
   2188 → 2125 Zeilen (~100 Bruchstücke weg, ~40 echte Varianten neu, z. B. 62449 Mo 11 / Di–Fr 25).
   Nach Merge: grafapla `year=2026`, `year=2025` → `daten.yml` → Güterzug-Tabelle neu importieren (Zeilenzahl ändert sich).
+- 10.12. Tabelle nach H neu: 2124 Fahrten (Mo 1167, Di–Fr 1417–1447, Sa 665, So 403) = Release; Muster-Liste neu (Mo–Fr 666,
+  täglich 171, Di–Sa 156), Legende 98,7 %. Neue Achse «Gotthard / Luino / Chiasso» (1 Zug) hat wie «MGB» keine Zeile in der
+  Übersicht. J (fahrplan-verstehen PR #19): «Publikation für» wie Datum / Mo…So / Werktag typisch (= verkehrt Di, Mi *und*
+  Do); zeitweise = an diesem Tag nur über VP mit «*» → normal / abgesetzt (Standard, blass, Kursbuch «*») / aus. Im Vergleich
+  gilt das Datum. Basel–Olten Fr: 594 Fahrten, davon 339 zeitweise (Anteil R/G nicht ausgezählt).
+  Tabelle Spalte B schon auf `&wtag=MATCH("x",I:O,0)` umgestellt (wirkt nach dem Merge). Nach Merge: nichts weiter starten
+  (Push auf main baut die Seite).
