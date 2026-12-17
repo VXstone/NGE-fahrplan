@@ -138,14 +138,14 @@ Zugzahlen (data.sbb.ch) → Mengenabgleich (NNP-Vergleich, `abgleich_nnp_zugzahl
 - Die Original-PDF-ZIPs liegen noch in den öffentlichen Releases grafapla-2026/-2025; löschen kann nur Daniel.
 
 ## 4. Offene Schritte
-**Reihenfolge:** B → D → E → F → C → G → … → K → N → O → P (alle erledigt). Ein Chat je Schritt, nacheinander (gleicher Code).
+**Reihenfolge:** B → D → E → F → C → G → … → K → N → O → P (erledigt) → Q. Ein Chat je Schritt, nacheinander (gleicher Code).
 Einstieg (Daniel kopiert): «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt X» = Freigabe für Branch + PR,
 Workflows anstossen, Güterzug-Tabelle schreiben. Am Ende: Schritt abhaken, Nachtrag in 5, PR für die Übergabe.
 Begründung: B zuerst (klein, macht die Tabelle reproduzierbar, Grundlage für alles Weitere); D bringt beim Güterverkehr
 am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F Schönheitsfehler; C grösserer Aufwand
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
-**Nächster Einstieg:** kein Schritt mehr geplant (A–P erledigt). Neue Schritte hier anfügen, Einstieg wie oben.
+**Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt Q (Lötschberg Bergstrecke im Güter-NGE trennen)»
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -193,6 +193,13 @@ die Güterzug-Tabelle neu (Links oben).
       dürfen wie 2026 als ZIP ins Release `grafapla-2027`. Quelle überall: «Verein Rollmaterialverzeichnis Schweiz
       (VRS), rollmaterial.ch; Daten oev-info.ch / BAV». Danach `publikation` auf 2027 (passt zu HRDF 2027), Güter-NGE neu.
       → PR «grafapla-vrs-p» + fahrplan-verstehen PR «quelle-vrs-p», Nachtrag 17.12. Nacharbeit (Gegenprobe, Tabelle 2027) erledigt 17.12., Nachtrag.
+- [ ] **Q** Güter-NGE (`nge_fahrplan/gueter.py`, `Knoten`): Lötschberg-Bergstrecke vom Basistunnel trennen. Heute fasst
+      der 3-km-Knoten «Visp» auch Lalden (Bergstrecke) zusammen, Züge Brig–Lalden–Goppenstein–Kandersteg erscheinen als
+      «über Visp» (Nachtrag 17.12. O: Richtung Nord Di–Fr etwa die Hälfte über die Bergstrecke). Vorgehen: zuerst
+      ansehen, welche Betriebspunkte heute in VI/BR/FR landen; Goppenstein und Kandersteg als feste Knoten, Lalden nicht
+      zu Visp (Zuordnung nach Strecke, nicht nur Umkreis; gleiches Muster prüfen bei Gotthard Basistunnel/Bergstrecke,
+      Ceneri). Dann Systemtrassen Lötschberg je Weg zählen, Layout (`examples/gueter_schema.json`) um die Bergstrecke
+      ergänzen, Tests, im echten NGE laden (`tools/check_in_nge.sh`). Reisezüge/Seite nicht betroffen.
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
