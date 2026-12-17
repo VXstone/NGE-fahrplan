@@ -823,7 +823,9 @@ def bauen(pub_path: Path, out: Path, gz_path: Path | None = None, radius: float 
     out.mkdir(parents=True, exist_ok=True)
     jahr = pubd["meta"].get("jahr", "")
     stand = dict(quelle=pubd["meta"].get("quelle"), publikation_erzeugt=pubd["meta"].get("erzeugt"), jahr=jahr,
-                 lizenz="Systemaufgabe Kundeninformation (SKI), oev-info.ch – Lizenz ungeklärt",
+                 lizenz=("Verein Rollmaterialverzeichnis Schweiz (VRS), rollmaterial.ch; Daten oev-info.ch / BAV"
+                        if "VRS" in str(pubd["meta"].get("quelle")) else
+                        "Systemaufgabe Kundeninformation (SKI), oev-info.ch – Lizenz ungeklärt"),
                  knoten=len(kn.knoten), radius_km=radius, ausgeduennt=kn.ausgeduennt,
                  kurzstuecke_weg=kn.kurzstuecke_weg, dateien={})
     # Trassen aller Tage zuerst (das Layout richtet sich nach der grössten Datei)

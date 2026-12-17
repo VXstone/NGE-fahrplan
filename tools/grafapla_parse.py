@@ -515,4 +515,6 @@ if __name__ == "__main__":
     import gzip
     op = gzip.open if sys.argv[2].endswith(".gz") else open
     with op(sys.argv[2], "wt", encoding="utf-8") as f:
-        json.dump(dict(quelle="tp-info.ch grafische Fahrpläne (SBB Infrastruktur)", felder=res), f, ensure_ascii=False)
+        quelle = (sys.argv[sys.argv.index("--quelle") + 1] if "--quelle" in sys.argv
+                  else "tp-info.ch grafische Fahrpläne (SBB Infrastruktur)")
+        json.dump(dict(quelle=quelle, felder=res), f, ensure_ascii=False)
