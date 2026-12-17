@@ -217,7 +217,7 @@ Release `daten` (`gueter_nge.zip`, dazu die vier Tagesdateien und der Abgleich m
 
 ```bash
 python -m nge_fahrplan gueter --pub publikation.json.gz --gz gueterzuege.json \
-       --skizze examples/gueter_west_skizze.json --out nge_gueter
+       --out nge_gueter   # optional: --skizze <eigene Skizze>.json
 ```
 
 - **Knoten:** Betriebspunkte im Umkreis von 3 km (`--radius`) werden ein Knoten; Rangierbahnhöfe nach Namen
@@ -246,6 +246,6 @@ python -m nge_fahrplan gueter --pub publikation.json.gz --gz gueterzuege.json \
   Seite, grösste Datei), damit sich in NGE nichts überdeckt. Ergebnis zusätzlich als `gueter_<J>_positionen.json`.
   Eigene Verschiebungen aus NGE mit `positions` sichern und mit `--positions` darüberlegen; geografisch wie bisher
   mit `--schema keins` (`--upk`, Standard 100).
-- **Abgleich Handskizze** (`--skizze`): je Abschnitt der Skizze die Fahrten der Publikation (Di–Fr), wie viele die
-  Minute ±3′ und die Fahrzeit treffen, und die häufigsten Lagen → `gueter_<J>_abgleich_skizze.md/.json`.
-  `examples/gueter_west_skizze.json` ist die Lesart der Handskizze Güter West vom 13.11.2026.
+- **Abgleich mit einer Skizze** (`--skizze`, Spec mit Minuten): je Abschnitt der Skizze die Fahrten der Publikation
+  (Di–Fr), wie viele die Minute ±3′ und die Fahrzeit treffen, und die häufigsten Lagen → `gueter_<J>_abgleich_skizze.md/.json`.
+  Die Handskizze Güter West ist privat und liegt **nicht** im Repo; der Abgleich läuft nur lokal.

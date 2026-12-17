@@ -83,7 +83,7 @@ FESTE_KNOTEN = [
 ]
 
 
-# Knoten der Handskizze Güter West (examples/gueter_west_skizze.json) -> Betriebspunkt der Publikation
+# Knotenkürzel einer Skizze (--skizze, privat) -> Betriebspunkt der Publikation
 SKIZZE_PUNKTE = {
     "RB": "Basel SBB RB", "LT": "Lausanne-Triage", "DMT": "Delémont", "MOU": "Moutier", "BI": "Biel/Bienne",
     "SCB": "Sonceboz-Sombeval", "VAL": "Vallorbe", "DAIL": "Daillens", "CHV": "Chavornay", "YV": "Yverdon-les-Bains",

@@ -240,7 +240,7 @@ def main(argv=None):
     p.add_argument("--gz", help="gueterzuege.json (Achse je Zugnummer wie die Seite)")
     p.add_argument("--out", default="nge_gueter")
     p.add_argument("--radius", type=float, default=3.0, help="km: Betriebspunkte im Umkreis gehoeren zum Knoten")
-    p.add_argument("--skizze", help="Spec der Handskizze (examples/gueter_west_skizze.json) fuer den Abgleich")
+    p.add_argument("--skizze", help="Spec einer Skizze (privat, nicht im Repo) fuer den Abgleich")
     p.add_argument("--schema", help="Schema-Layout der Hauptknoten (Standard examples/gueter_schema.json; "
                                     "'keins' = geografisch)")
     p.add_argument("--alle-knoten", action="store_true", help="reine Durchgangsknoten nicht ausduennen")

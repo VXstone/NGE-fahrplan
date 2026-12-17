@@ -121,7 +121,10 @@ class Gueter(unittest.TestCase):
                 self.assertIn(c["colorRef"], refs)
 
     def test_cli_mit_skizze(self):
-        skizze = Path(__file__).resolve().parents[1] / "examples" / "gueter_west_skizze.json"
+        # künstliche Skizze (die echte Handskizze ist privat und liegt nicht im Repo)
+        skizze = self.tmp / "skizze.json"
+        skizze.write_text(json.dumps({"trainruns": [{"name": "G Test", "category": "G", "frequency": "60",
+                                                     "stops": [{"at": "RB", "dep": 12}, {"at": "SO", "arr": 40}]}]}))
         out = self.tmp / "cli"
         main(["gueter", "--pub", str(self.pub), "--out", str(out), "--skizze", str(skizze)])
         ab = json.loads((out / "gueter_2026_abgleich_skizze.json").read_text())
