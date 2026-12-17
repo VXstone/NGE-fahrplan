@@ -200,15 +200,6 @@ die Güterzug-Tabelle neu (Links oben).
       zuerst den vollen Name («Klus (B)» = KLUB, auch «Rank (Spw)», «Büel (Spw)»); wirkt nach dem Lauf «Grafische Fahrplaene».
 
 ## 5. Nachträge
-- 08.12. HRDF in `daten` ist seit 05.12. **Fahrplan 2027**; grafapla-2027 gibt es nicht (oev-info.ch hat 2027 noch nicht,
-  kein Jahresfilter, alle ~1700 Namen 404) → Publikation fehlte auf der Seite (404). fahrplan-verstehen PR #15: Rückfall
-  aufs neueste vorhandene Jahr, `meta.jahr`. PR #16 (I): Jahreswahl «Fahrplan 2026/2025», `publikation_<J>.json.gz`,
-  `publikation_jahre.json`; anderes Jahr als HRDF → `build_pub --nur-ort` (Laufweg, keine Zeiten). Release
-  `grafapla-2027` existiert leer (nur Dateiliste) – stört nicht. 2027 erneut prüfen, sobald oev-info.ch es führt (17.12.: VRS hat 2027, siehe P).
-- 08.12. Fahrplanjahr nach dem Wechsel (`nge_fahrplan/jahr.py`, Sonntag nach 2. Sa im Dez.) statt «im Dezember das
-  nächste» (PR «Fahrplanjahr nach dem Fahrplanwechsel»). fahrplan-verstehen PR #17: Seite führt mehrere Fahrplanjahre
-  (`fahrplan_<J>.json.gz`, `fahrplan_jahre.json`), Datum wählt das Jahr, Vorjahr bleibt aus dem Release, Publikation per
-  UIC (`st_ref`) jedem Jahr zugeordnet. Rückblick also ab Fahrplan 2026 (2025 nicht mehr geholt).
 - 09.12. H: Vermengung entstand schon im **Leser** (`parse_pdf`, Zusammenführen je Nummer: 6147 endet in beiden Lagen in
   Brig). Neu dort `_ende_passt`/`_widerspruch`, in `build_pub` Varianten-Läufe (PR «leser-varianten-h» + fahrplan-verstehen
   PR «build-pub-varianten-h»). Lokal 2026, SBB-Layout neu gelesen: Einträge R/G/L 87 030/16 706/10 349 → 87 986/17 172/10 547,
