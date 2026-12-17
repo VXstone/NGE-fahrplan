@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 16.12.2026 (nach N: NGE Güter lesbar)
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach P: grafische Fahrpläne 2027 von VRS)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -47,13 +47,14 @@ Gilt für beide Repos: **VXstone/NGE-fahrplan** (dieses) und **VXstone/fahrplan-
 | `nge_fahrplan/` | HRDF + atlas/DIDOK + topo-daten-Betriebspunkte → NGE-JSON (Netzgrafik-Editor). Details README |
 | `nge_fahrplan/gueter.py`, `gueter` | Güterzüge der Publikation → NGE je Mo/Di–Fr/Sa/So (Systemtrassen), Abgleich mit einer Skizze (`--skizze`, nur lokal; Handskizze Güter West ist privat, seit 17.12. nicht mehr im Repo) |
 | `tools/fahrplandaten.py`, `fahrplandaten.yml` | samstags: HRDF, Stationen, **Zugzahlen** (data.sbb.ch `zugzahlen`, `zugzahlen_pro_monat`) → Release, `stand.json` |
-| `tools/grafapla.py` | grafische Fahrpläne holen: `oev-info.ch`/`tp-info.ch …/grafapla/{Jahr}/G{feld}.pdf`, Listenseite mit Jahresfilter `?year=<id>&items_per_page=1000` (massgebend), `?page=N` + Proben G100–999 und Bahnkürzel × Suffix |
+| `tools/grafapla.py` | grafische Fahrpläne holen: bis 2026 `oev-info.ch`/`tp-info.ch …/grafapla/{Jahr}/G{feld}.pdf`, Listenseite mit Jahresfilter `?year=<id>&items_per_page=1000` (massgebend), `?page=N` + Proben G100–999 und Bahnkürzel × Suffix; **ab 2027 VRS** `rollmaterial.ch/grafik/<J>_G<feld>.pdf` (Liste + Feldnummern Vorjahr), nur einmal geholt, ZIP im Release |
+| `tools/grafapla_rueckgriff.py` | ab 2027: Felder ohne VRS-Blatt (RhB, MGB/MOB/BOB/CJ) aus `grafapla_<J-1>_zuege` übernehmen, Feld `stand` |
 | `tools/grafapla_verzeichnis.py`, `grafapla-verzeichnis.yml` | Erkundung (Dispatch): Listenseiten, Filter (Jahr, EVU), einzelne PDFs (Seiten, Farben, Text) → `erkundung_verzeichnis.json` im Release grafapla-2026 |
 | `tools/grafapla_parse.py` | SBB-Layout lesen (Zeit senkrecht, Stationen waagrecht); auch SZU, BLS-/SOB-Felder |
 | `tools/grafapla_rhb.py` | RhB-Layout (Zeit waagrecht) |
 | `tools/grafapla_quer.py` | Zeit waagrecht, ein Blatt: MGB (S+W → Feld MGB), MOB, BOB, CJ; Vorjahr aus ZIP `vorjahr/` → Feld `stand` |
 | `tools/grafapla_vp.py` | Verkehrsperioden entschlüsseln |
-| `grafapla.yml` | Matrix 2026/2025 → Release `grafapla-<Jahr>`: `grafapla_<J>.json` (Dateiliste), `grafapla_<J>_zuege.json.gz` |
+| `grafapla.yml` | Matrix 2027/2026/2025/2024 → Release `grafapla-<Jahr>`: `grafapla_<J>.json` (Dateiliste), `grafapla_<J>_zuege.json.gz`; 2027 zusätzlich `grafapla_<J>.zip` (öffentlich, beim ersten Holen) |
 
 ### fahrplan-verstehen (GitHub Pages: https://vxstone.github.io/fahrplan-verstehen/)
 | Teil | Zweck |
@@ -131,8 +132,9 @@ Zugzahlen (data.sbb.ch) → Mengenabgleich (NNP-Vergleich, `abgleich_nnp_zugzahl
   Varianten über Felder verbinden, gemeinsame Stücke (nur einmal gezeichnet) jeder Variante mitgeben. Rest offen:
   Linien ohne zeitliche Überlappung bleiben vermengt (50332: zwei Lagen 60′ auseinander), VP-Beschriftung an der
   falschen Linie (42671 in 540/541) gibt Halbläufe.
-- **Lizenz:** Quelle «Systemaufgabe Kundeninformation (SKI), oev-info.ch, erstellt von SBB Infrastruktur bzw. den Bahnen»,
-  **Lizenz ungeklärt**, überall so vermerkt. Zugzahlen: «Open use. Must provide the source» (SBB).
+- **Lizenz:** bis 2026 Quelle «Systemaufgabe Kundeninformation (SKI), oev-info.ch, erstellt von SBB Infrastruktur bzw. den Bahnen»,
+  **Lizenz ungeklärt**, überall so vermerkt. Ab 2027 «Verein Rollmaterialverzeichnis Schweiz (VRS), rollmaterial.ch; Daten
+  oev-info.ch / BAV» (Entscheid Daniel 17.12.: öffentlich, PDFs dürfen ins Release); Seite/Tabelle/Güter-NGE wählen den Text nach `meta.quelle`. Zugzahlen: «Open use. Must provide the source» (SBB).
 - Die Original-PDF-ZIPs liegen noch in den öffentlichen Releases grafapla-2026/-2025; löschen kann nur Daniel.
 
 ## 4. Offene Schritte
@@ -144,6 +146,7 @@ am meisten (RB Lausanne-Triage, Genève, Gotthard 531); E ist nur Nachsehen; F S
 mit wenig Güterverkehr; G nimmt Gleiszahlen aus topo-daten und braucht die saubere Liste aus B/D/F.
 
 **Nächster Einstieg (kopieren):** «Weiter mit UEBERGABE.md in VXstone/NGE-fahrplan – Schritt O (Skizze Güter West korrigieren)»
+(Falls nach P die Gegenprobe 2027 oder die Güterzug-Tabelle 2027 noch offen ist: zuerst «– Schritt P, Nacharbeit».)
 Nach dem Merge eines Leser-Schritts (C, D) ausführen: grafapla `year=2026`, dann `year=2025` → daten → Claude schreibt
 die Güterzug-Tabelle neu (Links oben).
 
@@ -180,7 +183,7 @@ die Güterzug-Tabelle neu (Links oben).
       → PR «gueter-nge-n», Nachtrag 16.12. Befunde des Abgleichs an Daniel gestellt (Fragen im Chat 16.12.).
 - [ ] **O** Skizze Güter West (privat, **nicht ins Repo**, nur lokal mit `--skizze`): nach Daniels Antworten
       korrigieren und erweitern (Lötschberg, Genf, Bern–Thun). Entscheide und offene Fragen stehen im Chat, nicht hier.
-- [ ] **P** Grafische Fahrpläne **2027** von VRS (Hinweis Daniel 17.12.): `https://www.rollmaterial.ch/download/grafik.php?jahr=2027`,
+- [x] **P** Grafische Fahrpläne **2027** von VRS (Hinweis Daniel 17.12.): `https://www.rollmaterial.ch/download/grafik.php?jahr=2027`,
       PDFs `https://www.rollmaterial.ch/grafik/2027_G<feld>.pdf` (141 Felder: SBB/BLS 101–791, AB, ASM, SZU; gleiche
       Feldnummern wie SKI). Ohne PDF: AVA, BLT, BOB, BRB, CJ, MBC, MGB, MOB, RBS, RhB, TPF, TRAVYS, TRN u. a. → dort
       Rückgriff 2026 (wie I). Fehler der Seite: Zeile 661 zeigt auf `2027_G561.pdf`. Erst prüfen, ob die PDFs dem
@@ -189,6 +192,7 @@ die Güterzug-Tabelle neu (Links oben).
       Daten, von oev-info.ch offiziell auf VRS verwiesen und zur Publikation bei rollmaterial.ch freigegeben → PDFs
       dürfen wie 2026 als ZIP ins Release `grafapla-2027`. Quelle überall: «Verein Rollmaterialverzeichnis Schweiz
       (VRS), rollmaterial.ch; Daten oev-info.ch / BAV». Danach `publikation` auf 2027 (passt zu HRDF 2027), Güter-NGE neu.
+      → PR «grafapla-vrs-p» + fahrplan-verstehen PR «quelle-vrs-p», Nachtrag 17.12. Nach Merge: Gegenprobe 2027, Tabelle 2027.
 - [x] **L** fahrplan-verstehen, Ansicht «Güterverkehr»: Netzplan auf der Karte, Abschnittsbreite = G-Züge/Tag aus
       `gueterabschnitte.csv`, Filter Wochentag/Achse/zeitweise, Klick → Züge des Abschnitts → Bildfahrplan.
       → fahrplan-verstehen PR #20, Breite im Browser gerechnet (CSV ohne Wochentag), siehe Nachtrag 10.12.
@@ -253,3 +257,10 @@ die Güterzug-Tabelle neu (Links oben).
   bzw. angelehnt; Abstände nach Ports je Seite (NGE: Breite = Ports oben/unten × 32), keine Überdeckung in den 8 Dateien.
   Ausgabe `gueter_<J>_positionen.json`. Schräg bleiben u. a. BG–WE, WUER–RBL, OPS–ZAS, Ostschweiz/RhB (angelehnt).
   Wirkt nach Merge mit dem nächsten «Daten und Seite» (Claude stösst an).
+- 17.12. P: VRS-Stichprobe (Erkundung, 11 PDFs) = **SKI-Layout unverändert**: Kopf «Fahrplanperiode 2027 (13.12.2026 –
+  11.12.2027)», A3 hoch, 6 S., Farben 3b65a3/af3734/2b7b73/7a4db2, Nummern 3–5-stellig wie 2026; AB/ASM wie 2026 (kein
+  Leser). Striche nur noch ~½ so oft gezeichnet (G501 blau 6312 statt 12 092) – Leser braucht die Doppelung nicht.
+  VRS-Liste 141 Felder; Zeile 661 zeigt auf `2027_G561.pdf` (404), `2027_G661.pdf` gibt es → grafapla probiert zusätzlich
+  die Feldnummern des Vorjahrs. Dateinamen auf SKI-Namen (`GAB1_GAW` → `GAB1`). Ohne VRS-Blatt: AVA, BLT, FART, FLP, LEB,
+  MBC, RBS, TPC, TPF (2026 ohnehin leer) und RhB1–6 → Rückgriff 2026; MGB/MOB/BOB/CJ bleiben «Fahrplan 2025».
+  `daten.yml` nimmt grafapla-2027 von selbst (HRDF 2027), Vorjahr 2026 als Jahreswahl.

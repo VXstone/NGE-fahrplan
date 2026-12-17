@@ -1,15 +1,17 @@
 name: Grafische Fahrplaene
 
-# Holt die grafischen Fahrplaene (Bildfahrplaene) eines Fahrplanjahres von
-# tp-info.ch und legt sie als ZIP ins Release "grafapla-<Jahr>".
+# Holt die grafischen Fahrplaene (Bildfahrplaene) eines Fahrplanjahres und legt die ausgelesenen Züge ins Release
+# "grafapla-<Jahr>". Bis 2026 von oev-info.ch/tp-info.ch (SKI), ab 2027 vom Verein Rollmaterialverzeichnis Schweiz
+# (VRS, rollmaterial.ch; von oev-info.ch offiziell verwiesen). VRS-PDFs werden nur einmal geholt und als ZIP ins
+# Release gelegt (Entscheid 17.12.2026: öffentliche Daten); spätere Läufe lesen das ZIP aus dem Release.
 on:
   workflow_dispatch:
     inputs:
       year:
-        description: "Fahrplanjahr (leer = 2026, 2025, 2024 nacheinander)"
+        description: "Fahrplanjahr (leer = 2027, 2026, 2025, 2024 nacheinander)"
         required: false
         default: ""
-  # auch nach jedem Merge nach main, der den Leser ändert (dann 2026, 2025, 2024) – niemand muss mehr von Hand starten;
+  # auch nach jedem Merge nach main, der den Leser ändert (dann 2027, 2026, 2025, 2024) – niemand muss mehr von Hand starten;
   # fahrplan-verstehen zieht danach selbst nach (nachziehen.yml)
   push:
     branches: [main, grafapla, grafapla-alle, grafapla-rhb]
@@ -19,6 +21,7 @@ on:
       - "tools/grafapla_parse.py"
       - "tools/grafapla_rhb.py"
       - "tools/grafapla_quer.py"
+      - "tools/grafapla_rueckgriff.py"
 
 permissions:
   contents: write
@@ -36,22 +39,54 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        year: ${{ fromJSON(inputs.year && format('["{0}"]', inputs.year) || '["2026","2025","2024"]') }}
+        year: ${{ fromJSON(inputs.year && format('["{0}"]', inputs.year) || '["2027","2026","2025","2024"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Quelle bestimmen
+        id: q
+        run: |
+          if [ ${{ matrix.year }} -ge 2027 ]; then
+            echo "quelle=vrs" >> "$GITHUB_OUTPUT"
+            echo "text=Verein Rollmaterialverzeichnis Schweiz (VRS), rollmaterial.ch; Daten oev-info.ch / BAV" >> "$GITHUB_OUTPUT"
+          else
+            echo "quelle=ski" >> "$GITHUB_OUTPUT"
+            echo "text=tp-info.ch grafische Fahrpläne (SBB Infrastruktur)" >> "$GITHUB_OUTPUT"
+          fi
       - name: PDFs holen
-        run: python tools/grafapla.py out --year ${{ matrix.year }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          Y: ${{ matrix.year }}
+        run: |
+          mkdir -p out
+          # VRS: nur einmal holen – liegt das ZIP schon im Release, das nehmen (kleiner Vereinsserver)
+          if [ "${{ steps.q.outputs.quelle }}" = vrs ] && gh release download grafapla-$Y -p "grafapla_$Y.zip" -D out --clobber && [ -s out/grafapla_$Y.zip ]; then
+            gh release download grafapla-$Y -p "grafapla_$Y.json" -D out --clobber || true
+            echo "VRS-ZIP aus dem Release"; echo "vorhanden=1" >> "$GITHUB_ENV"
+          else
+            python tools/grafapla.py out --year $Y
+          fi
       - name: Züge auslesen (Reise, Güter, Lok/Leer)
         run: |
           pip install pymupdf
           mkdir -p out/pdf && cd out/pdf && unzip -q ../grafapla_${{ matrix.year }}.zip && cd ../..
           curl -sSL -o out/stations.csv https://github.com/VXstone/NGE-fahrplan/releases/download/fahrplandaten/stations.csv
-          python tools/grafapla_parse.py out/pdf out/grafapla_${{ matrix.year }}_zuege.json.gz --stations out/stations.csv
-      # Original-PDFs nicht öffentlich weitergeben (keine offene Lizenz): nur kurz als Lauf-Artefakt
+          python tools/grafapla_parse.py out/pdf out/grafapla_${{ matrix.year }}_zuege.json.gz --stations out/stations.csv \
+            --quelle "${{ steps.q.outputs.text }}"
+      - name: Rückgriff Vorjahr (Bahnen ohne VRS-Blatt, z. B. RhB)
+        if: steps.q.outputs.quelle == 'vrs'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          Y: ${{ matrix.year }}
+        run: |
+          V=$((Y-1))
+          gh release download grafapla-$V -p "grafapla_${V}_zuege.json.gz" -D out --clobber
+          python tools/grafapla_rueckgriff.py out/grafapla_${Y}_zuege.json.gz out/grafapla_${V}_zuege.json.gz
+      # SKI-PDFs nicht öffentlich weitergeben (Lizenz ungeklärt): nur kurz als Lauf-Artefakt
       - uses: actions/upload-artifact@v4
+        if: steps.q.outputs.quelle == 'ski'
         with:
           name: grafapla-${{ matrix.year }}-pdf
           path: out/grafapla_${{ matrix.year }}.zip
@@ -63,9 +98,21 @@ jobs:
           Y: ${{ matrix.year }}
         run: |
           ls -la out || true
-          gh release view grafapla-$Y >/dev/null 2>&1 || \
-            gh release create grafapla-$Y --target "$GITHUB_SHA" --title "Grafische Fahrplaene $Y (tp-info.ch)" \
-              --notes "Automatisch vom Workflow 'Grafische Fahrplaene'. Quelle: grafische Fahrpläne, Systemaufgabe Kundeninformation (SKI), oev-info.ch (SBB Infrastruktur bzw. die Bahnen). Lizenz ungeklärt, Daten ohne Gewähr."
-          for f in out/grafapla_$Y.json out/grafapla_${Y}_zuege.json.gz; do
+          if [ "${{ steps.q.outputs.quelle }}" = vrs ]; then
+            TITEL="Grafische Fahrplaene $Y (VRS, rollmaterial.ch)"
+            NOTIZ="Automatisch vom Workflow 'Grafische Fahrplaene'. Quelle: grafische Fahrpläne, Verein Rollmaterialverzeichnis Schweiz (VRS), rollmaterial.ch; Daten oev-info.ch / BAV (von oev-info.ch offiziell auf VRS verwiesen). grafapla_$Y.zip = Original-PDFs. Bahnen ohne Blatt $Y (u. a. RhB, MGB, MOB, BOB, CJ): Züge aus dem Vorjahr, Feld «stand». Daten ohne Gewähr."
+          else
+            TITEL="Grafische Fahrplaene $Y (tp-info.ch)"
+            NOTIZ="Automatisch vom Workflow 'Grafische Fahrplaene'. Quelle: grafische Fahrpläne, Systemaufgabe Kundeninformation (SKI), oev-info.ch (SBB Infrastruktur bzw. die Bahnen). Lizenz ungeklärt, Daten ohne Gewähr."
+          fi
+          if gh release view grafapla-$Y >/dev/null 2>&1; then
+            [ "${{ steps.q.outputs.quelle }}" = vrs ] && gh release edit grafapla-$Y --title "$TITEL" --notes "$NOTIZ"
+          else
+            gh release create grafapla-$Y --target "$GITHUB_SHA" --title "$TITEL" --notes "$NOTIZ"
+          fi
+          F="out/grafapla_$Y.json out/grafapla_${Y}_zuege.json.gz"
+          # VRS: Original-PDFs öffentlich (Entscheid 17.12.2026), nur beim ersten Holen hochladen
+          if [ "${{ steps.q.outputs.quelle }}" = vrs ] && [ -z "$vorhanden" ]; then F="$F out/grafapla_$Y.zip"; fi
+          for f in $F; do
             if [ -s "$f" ]; then gh release upload grafapla-$Y "$f" --clobber; fi
           done
