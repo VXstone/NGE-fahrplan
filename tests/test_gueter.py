@@ -134,7 +134,7 @@ class Gueter(unittest.TestCase):
     def test_abgleich_punkte_reserve(self):
         """Abgleich auf Betriebspunkte genau: eigene Kürzel (punkte), «belegt», Reserve-Linien nicht abgeglichen."""
         pub = gueter.Publikation(json.load(gzip.open(self.pub, "rt", encoding="utf-8")))
-        spec = {"punkte": {"OLT": "Olten"}, "trainruns": [
+        spec = {"punkte": {"OLT": ["Olten", "Olten Hammer"]}, "trainruns": [
             {"name": "G passt", "stops": [{"at": "RB", "dep": 10}, {"at": "OLT", "arr": 40}]},
             {"name": "G falsch", "stops": [{"at": "RB", "dep": 40}, {"at": "OLT", "arr": 90}]},
             {"name": "G Reserve", "reserve": True, "stops": [{"at": "RB", "dep": 10}, {"at": "OLT", "arr": 40}]}]}

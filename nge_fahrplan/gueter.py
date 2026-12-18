@@ -601,17 +601,19 @@ def abgleich(spec: dict, pub: Publikation, kn: Knoten | None = None, tage: list[
     enthält Systemtrassen, die nicht stündlich belegt sein müssen: «belegt» heisst, mindestens eine Fahrt
     (Di–Fr, auch zeitweise) hat Abfahrt in A ±tol (mod 60) und Fahrzeit A→B ±max(tol, 15 %).
     Halte unterwegs ≥ 3′ (meist Überholungen) werden je Abschnitt gezählt. Kürzel → Betriebspunkt aus
-    ``SKIZZE_PUNKTE``, ergänzt/überschrieben durch ``spec["punkte"]``. Linien mit ``"reserve": true`` werden
+    ``SKIZZE_PUNKTE``, ergänzt/überschrieben durch ``spec["punkte"]`` (Wert: ein Betriebspunkt oder eine Liste). Linien mit ``"reserve": true`` werden
     nicht abgeglichen (Ergebnis «Reserve»).
     """
     punkte = {**SKIZZE_PUNKTE, **spec.get("punkte", {})}
     praefix = ("Basel SBB RB", "Lausanne-Triage")
 
     def idx(ab):
-        name = punkte.get(ab)
-        if not name:
+        namen = punkte.get(ab)
+        if not namen:
             return set()
-        return {i for i, s in pub.st.items() if s[1] == name or (name in praefix and s[1].startswith(name))}
+        namen = [namen] if isinstance(namen, str) else namen      # ein Name oder eine Liste (alle Punkte eines Knotens)
+        return {i for i, s in pub.st.items()
+                if any(s[1] == n or (n in praefix and s[1].startswith(n)) for n in namen)}
 
     def zeit(p, ab):
         v = p[2] if ab else p[1]
