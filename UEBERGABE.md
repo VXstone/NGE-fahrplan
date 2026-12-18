@@ -1,4 +1,4 @@
-# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach Q: Bergstrecken im Güter-NGE)
+# Übergabe NGE-fahrplan + fahrplan-verstehen – Stand 17.12.2026 (nach Q: Bergstrecken im Güter-NGE, Korrektur Rampe 18.12.)
 
 Kurz halten. Gelesen wird Abschnitt 0, 1 und der eigene Schritt in Abschnitt 4. Nachträge am Ende eines Schritts
 **höchstens 10 Zeilen** in Abschnitt 5; wird er länger als ~60 Zeilen, die ältesten in `UEBERGABE_ARCHIV.md` verschieben.
@@ -263,3 +263,8 @@ die Güterzug-Tabelle neu (Links oben).
   Nummern), Knoten 175 → 183 (+AI, GO, GOE, KA, RIB, St. German, Gamsensand, Giustizia). Di–Fr in Linien: Lötschberg
   Basistunnel via Visp 155 / via St. German 31 / Bergstrecke 52 Fahrten, Gotthard 220 / 17, Ceneri-Bergstrecke 15.
   Schema-Raster: Bergstrecken als Bogen neben dem Tunnel. Lädt im echten NGE (Di–Fr 161 Knoten). Wirkt mit «Daten und Seite».
+- 18.12. Q korrigiert (PR «gueter-q2»): Knoten «St. German» enthielt Ausserberg/Eggerberg (Rampe, 0,7 km daneben,
+  400 m höher), «Gamsensand» Mundbach → Bergstrecke lief dort wieder mit der Rhonelinie zusammen. Neu `RAMPEN`
+  (Lötschberg Süd: Mundbach, Lalden, Eggerberg, Viktoria, Ausserberg, Rarnerkumme, Hohtenn): Rampenpunkte nur in
+  Rampenknoten, Talpunkte nie; fester Knoten Ausserberg. Di–Fr: Bergstrecke Brig–Ausserberg–Goppenstein, Rhone
+  Brig–Visp–St. German–Sierre getrennt; kein Zug verloren. Schema: St. German zurück auf die Rhone-Zeile, Ausserberg im Bogen.
