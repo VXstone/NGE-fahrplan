@@ -1,5 +1,5 @@
 {
- "beschreibung": "Schema-Layout NGE Güter (Schritt N): Hauptknoten auf einem Raster [x nach Osten, y nach Süden, Name]. Achsen möglichst waagrecht/senkrecht; alle übrigen Knoten setzt `gueter` selbst (Durchgangsknoten als Perlschnur zwischen zwei Rasterknoten, Rest geografisch ans Raster angelehnt). Die Rasterwerte geben nur die Reihenfolge; die Abstände in NGE richten sich nach der Knotengrösse (Anzahl Ports). Schlüssel = Knotenkürzel aus gueter_<J>_stand.json (knotenliste). Schritt Q: Bergstrecken Lötschberg (Kandersteg–Goppenstein–St. German–Gamsensand), Gotthard (Göschenen–Airolo) und Ceneri (Rivera-Bironico) neben den Basistunneln.",
+ "beschreibung": "Schema-Layout NGE Güter (Schritt N): Hauptknoten auf einem Raster [x nach Osten, y nach Süden, Name]. Achsen möglichst waagrecht/senkrecht; alle übrigen Knoten setzt `gueter` selbst (Durchgangsknoten als Perlschnur zwischen zwei Rasterknoten, Rest geografisch ans Raster angelehnt). Die Rasterwerte geben nur die Reihenfolge; die Abstände in NGE richten sich nach der Knotengrösse (Anzahl Ports). Schlüssel = Knotenkürzel aus gueter_<J>_stand.json (knotenliste). Schritt Q: Bergstrecken Lötschberg (Kandersteg–Goppenstein–Ausserberg), Gotthard (Göschenen–Airolo) und Ceneri (Rivera-Bironico) neben den Basistunneln.",
  "raster": {
   "BSFR": [4, -8, "Basel Grenze (FR)"],
   "BAD": [4, -4, "Basel Bad Bf"],
@@ -72,7 +72,7 @@
   "TH": [8, 32, "Thun"],
   "SP": [8, 36, "Spiez"],
   "FR": [8, 42, "Frutigen"],
-  "STGE": [14, 44, "St. German (Abzw)"],
+  "STGE": [8, 48, "St. German (Abzw)"],
   "VI": [12, 48, "Visp"],
   "BR": [16, 48, "Brig"],
   "SIO": [-2, 48, "Sion"],
@@ -83,7 +83,7 @@
   "FMUE": [16, 24, "Fluhmühle (Abzw)"],
   "KA": [10, 42, "Kandersteg"],
   "GO": [12, 42, "Goppenstein"],
-  "GAM": [16, 46, "Gamsensand"],
+  "AB": [14, 44, "Ausserberg"],
   "GOE": [16, 33, "Göschenen"],
   "AI": [16, 36, "Airolo"],
   "RIB": [24, 53, "Rivera-Bironico"]

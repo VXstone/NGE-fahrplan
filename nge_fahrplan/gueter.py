@@ -83,12 +83,19 @@ FESTE_KNOTEN = [
     "Delémont", "Rothrist", "Moutier", "Sonceboz-Sombeval", "Chavornay", "Cornaux NE", "Härkingen Post", "Kerzers",
     "Aarberg", "Lyss", "Puidoux", "Palézieux", "Romont FR", "Zofingen", "Burgdorf",
     # Bergstrecken neben Basistunneln (Schritt Q): eigene Knoten, sonst fallen sie mit dem Tunnel zusammen
-    "Goppenstein", "Kandersteg", "Göschenen", "Airolo", "Rivera-Bironico",
+    "Goppenstein", "Kandersteg", "Ausserberg", "Göschenen", "Airolo", "Rivera-Bironico",
 ]
 # Knoten an Basistunnel-Portalen: Punkte im Umkreis gehören nur dazu, wenn ein Lauf sie innerhalb des Umkreises mit
 # dem Knoten verbindet oder ihr Name mit dem des Knotens beginnt (Visp MGB-bvz, Lugano Vedeggio). Schritt Q:
 # Lalden/Eggerberg liegen 2 km von Visp, aber auf der Bergstrecke
 PORTALKNOTEN = {"Visp", "Brig", "Frutigen", "Erstfeld", "Biasca", "Giubiasco Ovest", "Lugano", "Bellinzona"}
+# Rampen von Bergstrecken, die wenige km über der Tallinie liegen: ihre Punkte kommen nur in Knoten derselben Rampe,
+# Punkte der Tallinie nie in einen Rampenknoten (Ausserberg liegt 0,7 km neben St. German, aber 400 m höher)
+RAMPEN = {
+    "Lötschberg Süd": {"Mundbach (Spw)", "Lalden", "Eggerberg", "Viktoria (Spw)", "Ausserberg", "Rarnerkumme (Spw)",
+                       "Hohtenn"},
+}
+_RAMPE = {n: r for r, ns in RAMPEN.items() for n in ns}
 
 
 # Knotenkürzel einer Skizze (--skizze, privat) -> Betriebspunkt der Publikation
@@ -249,7 +256,7 @@ class Knoten:
         for i in seeds + auto:
             if i in self.zu:
                 continue
-            if any(km(pub.pos(i), pub.pos(j)) <= radius for j in self.zu):
+            if any(km(pub.pos(i), pub.pos(j)) <= radius and self._rampe(j) == self._rampe(i) for j in self.zu):
                 continue
             self._neu(None, None, [i], durch)
         # 4. übrige Punkte im Umkreis zum nächsten Knoten
@@ -312,6 +319,9 @@ class Knoten:
         self._abst.clear()
         self.ausgeduennt = sorted(weg)
 
+    def _rampe(self, i):
+        return _RAMPE.get(self.pub.st[i][1])
+
     def _verbunden(self, i, k, radius) -> bool:
         """Ist Betriebspunkt i über Läufe mit Knoten k verbunden, ohne den Umkreis zu verlassen? (Schritt Q:
         Lalden liegt 2 km von Visp, aber auf der Bergstrecke – kein Zug fährt von Lalden direkt nach Visp.)"""
@@ -336,6 +346,8 @@ class Knoten:
                 if d > radius:
                     break
                 kn_name = self.knoten[k]["name"]
+                if self._rampe(i) != self._rampe(self.knoten[k]["rep"]):
+                    continue
                 if (kn_name not in PORTALKNOTEN or self.pub.st[i][1].startswith(kn_name)
                         or self._verbunden(i, k, radius)):
                     self.zu[i] = k
@@ -589,17 +601,19 @@ def abgleich(spec: dict, pub: Publikation, kn: Knoten | None = None, tage: list[
     enthält Systemtrassen, die nicht stündlich belegt sein müssen: «belegt» heisst, mindestens eine Fahrt
     (Di–Fr, auch zeitweise) hat Abfahrt in A ±tol (mod 60) und Fahrzeit A→B ±max(tol, 15 %).
     Halte unterwegs ≥ 3′ (meist Überholungen) werden je Abschnitt gezählt. Kürzel → Betriebspunkt aus
-    ``SKIZZE_PUNKTE``, ergänzt/überschrieben durch ``spec["punkte"]``. Linien mit ``"reserve": true`` werden
+    ``SKIZZE_PUNKTE``, ergänzt/überschrieben durch ``spec["punkte"]`` (Wert: ein Betriebspunkt oder eine Liste). Linien mit ``"reserve": true`` werden
     nicht abgeglichen (Ergebnis «Reserve»).
     """
     punkte = {**SKIZZE_PUNKTE, **spec.get("punkte", {})}
     praefix = ("Basel SBB RB", "Lausanne-Triage")
 
     def idx(ab):
-        name = punkte.get(ab)
-        if not name:
+        namen = punkte.get(ab)
+        if not namen:
             return set()
-        return {i for i, s in pub.st.items() if s[1] == name or (name in praefix and s[1].startswith(name))}
+        namen = [namen] if isinstance(namen, str) else namen      # ein Name oder eine Liste (alle Punkte eines Knotens)
+        return {i for i, s in pub.st.items()
+                if any(s[1] == n or (n in praefix and s[1].startswith(n)) for n in namen)}
 
     def zeit(p, ab):
         v = p[2] if ab else p[1]

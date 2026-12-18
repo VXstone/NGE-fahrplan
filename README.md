@@ -253,5 +253,5 @@ python -m nge_fahrplan gueter --pub publikation.json.gz --gz gueterzuege.json \
   Fahrten der Publikation (Di–Fr), wie viele die Minute ±3′ und die Fahrzeit treffen («belegt» ab einer Fahrt, denn
   Systemtrassen sind nicht zwingend stündlich), Fahrten gleicher Fahrzeit mit ihren Halten unterwegs (Überholungen)
   und die häufigsten Lagen → `gueter_<J>_abgleich_skizze.md/.json`. In der Spec ergänzt `punkte` (Kürzel →
-  Betriebspunkt) die eingebauten Kürzel; Linien mit `"reserve": true` werden nicht abgeglichen.
+  Betriebspunkt oder Liste von Betriebspunkten) die eingebauten Kürzel; Linien mit `"reserve": true` werden nicht abgeglichen.
   Die Handskizze Güter West ist privat und liegt **nicht** im Repo; der Abgleich läuft nur lokal.

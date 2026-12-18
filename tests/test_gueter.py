@@ -134,7 +134,7 @@ class Gueter(unittest.TestCase):
     def test_abgleich_punkte_reserve(self):
         """Abgleich auf Betriebspunkte genau: eigene Kürzel (punkte), «belegt», Reserve-Linien nicht abgeglichen."""
         pub = gueter.Publikation(json.load(gzip.open(self.pub, "rt", encoding="utf-8")))
-        spec = {"punkte": {"OLT": "Olten"}, "trainruns": [
+        spec = {"punkte": {"OLT": ["Olten", "Olten Hammer"]}, "trainruns": [
             {"name": "G passt", "stops": [{"at": "RB", "dep": 10}, {"at": "OLT", "arr": 40}]},
             {"name": "G falsch", "stops": [{"at": "RB", "dep": 40}, {"at": "OLT", "arr": 90}]},
             {"name": "G Reserve", "reserve": True, "stops": [{"at": "RB", "dep": 10}, {"at": "OLT", "arr": 40}]}]}
@@ -164,6 +164,26 @@ class Gueter(unittest.TestCase):
         self.assertNotEqual(kn.zu.get(2), kn.zu.get(1))        # Lalden nicht bei Visp
         self.assertEqual(kn.zu.get(5), kn.zu.get(1))           # Visp MGB-bvz bei Visp
         self.assertIn("Goppenstein", {v["name"] for v in kn.knoten.values()})
+
+    def test_rampe_getrennt_von_tallinie(self):
+        """Ausserberg (Rampe) liegt 0,7 km neben St. German (Tallinie): zwei Knoten, Rampenpunkte nicht im Talknoten."""
+        st = [(0, 1, "Brig", 46.319, 7.988, "BR"), (1, 2, "St. German (Abzw)", 46.306, 7.828, "STGE"),
+              (2, 3, "Ausserberg", 46.312, 7.833, "AB"), (3, 4, "Eggerberg", 46.307, 7.875, "EGG"),
+              (4, 5, "Sierre/Siders", 46.292, 7.532, "SIE"), (5, 6, "Goppenstein", 46.368, 7.755, "GO"),
+              (6, 7, "Viktoria (Spw)", 46.305, 7.850, "VIK")]
+        tr = []
+        for h in range(4, 20):
+            t = h * 60
+            tr.append([f"{40000 + h}", "G", ["352"], "17", lauf((0, t, t, 0), (3, t + 8, t + 8, 1), (6, t + 11, t + 11, 1),
+                                                              (2, t + 14, t + 14, 1), (5, t + 30, t + 30, 0))])
+            tr.append([f"{43000 + h}", "G", ["100"], "17", lauf((0, t + 20, t + 20, 0), (1, t + 32, t + 32, 1),
+                                                              (6, t + 33, t + 33, 1) if h == 5 else (1, t + 32, t + 32, 1),
+                                                              (4, t + 50, t + 50, 0))])
+        pub = gueter.Publikation({"meta": {"jahr": 2027}, "st_n": len(st), "st_add": [],
+                                  "st_ref": [list(x) for x in st], "tr": tr})
+        kn = gueter.Knoten(pub, duennen=False)
+        self.assertNotEqual(kn.zu.get(1), kn.zu.get(2))
+        self.assertNotEqual(kn.zu.get(6), kn.zu.get(1))
 
     def test_ausduennen(self):
         """Reiner Durchgangsknoten fällt weg, wenn er nicht geschützt ist; Halte/Zeiten bleiben."""
