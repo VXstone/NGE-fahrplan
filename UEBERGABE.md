@@ -268,3 +268,10 @@ die Güterzug-Tabelle neu (Links oben).
   (Lötschberg Süd: Mundbach, Lalden, Eggerberg, Viktoria, Ausserberg, Rarnerkumme, Hohtenn): Rampenpunkte nur in
   Rampenknoten, Talpunkte nie; fester Knoten Ausserberg. Di–Fr: Bergstrecke Brig–Ausserberg–Goppenstein, Rhone
   Brig–Visp–St. German–Sierre getrennt; kein Zug verloren. Schema: St. German zurück auf die Rhone-Zeile, Ausserberg im Bogen.
+- 23.12. RhB-Leser (PR «rhb-raster-mitternacht», Fund Daniel an 68331/68332): (1) Züge knicken 1,5 px neben der
+  Rasterlinie, Toleranz war < 1,5 → in RhB1–4 und 6 fehlten die meisten Punkte (u. a. 68332 Ems–Felsberg); (2) Seite
+  18:00–24:00 endet mit «0» = 24 Uhr, die Zeitachse kippte → Abendzüge um Stunden falsch; (3) fremde Zahl «85» in der
+  Kopfzeile RhB1. Gegenprobe RhB 2026: **75,8 % → 99,3 %**, Betriebspunkte verglichen 2896 → 6443. Workflow: 2026 vor 2027,
+  weil 2027 die RhB aus 2026 übernimmt. Dazu fahrplan-verstehen PR «lauf-enden-rhb-tage»: Laufenden nicht mehr gekappt
+  (68331 ab Stein-Säckingen), RhB-Platzhalter 17/17* zählt nicht, wenn ein anderes Feld die Tage nennt (→ Mo, Mi, Fr).
+  Güterzug-Tabelle (Sheet) danach neu einlesen (1922 → rund 1980 Zeilen).
