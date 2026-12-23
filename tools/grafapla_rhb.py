@@ -54,7 +54,11 @@ def axes(p, words):
         if t.startswith(":"):
             pts.append((x, h * 60 + int(t[1:])))
         else:
+            if int(t) > 24:   # fremde Zahl in der Kopfzeile (RhB1, Seite 0:00 – 6:00: «85»)
+                continue
             h = int(t)
+            while pts and h * 60 < pts[-1][1]:   # Seite 18:00 – 0:00: nach 23 folgt 0 = 24 Uhr, sonst kippt die Achse
+                h += 24
             pts.append((x, h * 60))
     if len(pts) < 4:
         return None
@@ -98,7 +102,8 @@ def parse_pdf(fn, name2abbr):
 
         def y2st(y):
             n, sy = min(st, key=lambda s: abs(s[1] - y))
-            return n if abs(sy - y) < 1.5 else None
+            # Züge knicken 1,5 px neben der Rasterlinie (RhB1–4, 6): mit < 1.5 fielen dort zwei Drittel der Punkte weg
+            return n if abs(sy - y) < 2.0 else None
 
         segs = defaultdict(set)
         for dr in p.get_drawings():
